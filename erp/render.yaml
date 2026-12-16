@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: dental-procurement-erp
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /?page=login
+    envVars:
+      - key: ERP_USER
+        value: admin
+      - key: ERP_PASS
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_GIST_ID
+        sync: false

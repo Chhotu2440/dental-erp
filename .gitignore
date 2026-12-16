@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+data/
+erp/storage/*.db
+erp/storage/*.db-wal
+erp/storage/*.db-shm
+dentalkart_catalog.xlsx

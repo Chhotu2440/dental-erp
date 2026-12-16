@@ -1,0 +1,10 @@
+Options -Indexes
+
+# Protect internal folders from direct browser access on Apache / Hostinger
+RewriteEngine On
+RewriteRule ^(lib|seed|storage|views)/ - [F,L]
+RewriteRule ^(Dockerfile|render\.yaml|build_seed\.py|README_DEPLOY\.md)$ - [F,L]
+
+# Optional: Set custom credentials on Hostinger Shared Hosting
+# SetEnv ERP_USER admin
+# SetEnv ERP_PASS YourStrongPasswordHere
