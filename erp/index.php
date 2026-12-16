@@ -196,6 +196,21 @@ if ($page === 'export_ncr_clinics') {
     exit;
 }
 
+if ($page === 'export_hospitals') {
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="all_india_dental_hospitals_' . date('Ymd') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, ['Hospital / Dental Unit Name', 'City', 'State', 'Type', 'Phone', 'WhatsApp Pitch URL', 'Email', 'Address', 'Website', 'Outreach Stage', 'Notes']);
+    $sql = "SELECT name, city, state, clinic_type, phone, email, address, website, deal_stage, notes FROM dental_clinics WHERE LOWER(name || ' ' || clinic_type || ' ' || coalesce(notes,'')) LIKE '%hospital%' ORDER BY CASE WHEN trim(coalesce(phone,'')) != '' THEN 0 ELSE 1 END, state ASC, city ASC, name ASC";
+    foreach ($pdo->query($sql) as $r) {
+        $wa = wa_link($r['phone'], "Namaste Dental Dept / Procurement at {$r['name']} ({$r['city']}). We supply GST-billed dental consumables, endo files, surgical instruments & sterilization packs at hospital rate-contract pricing. Can we connect?");
+        fputcsv($out, [$r['name'], $r['city'], $r['state'], $r['clinic_type'], $r['phone'], $wa, $r['email'], $r['address'], $r['website'], $r['deal_stage'], $r['notes']]);
+    }
+    fclose($out);
+    exit;
+}
+
 if ($page === 'export_ncr_colleges') {
     $cities = ['New Delhi', 'Delhi', 'Gurugram', 'Faridabad', 'Ghaziabad', 'Greater Noida', 'Modinagar', 'Meerut', 'Rohtak', 'Bahadurgarh'];
     $ph = implode(',', array_fill(0, count($cities), '?'));

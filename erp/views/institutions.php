@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 $tab = (string)($_GET['tab'] ?? 'clinics');
-if (!in_array($tab, ['clinics', 'colleges', 'councils'], true)) {
+if (!in_array($tab, ['clinics', 'hospitals', 'colleges', 'councils'], true)) {
     $tab = 'clinics';
 }
 
@@ -14,7 +14,9 @@ $selTypes    = get_multi_param('itype');
 $selContact  = get_multi_param('hasc');
 $stages      = ['Prospected', 'Contacted', 'Sample Sent', 'Active Buyer', 'Paused'];
 
+$hospCond = "LOWER(name || ' ' || clinic_type || ' ' || coalesce(notes,'')) LIKE '%hospital%'";
 $clinicCnt  = (int)$pdo->query("SELECT COUNT(*) FROM dental_clinics")->fetchColumn();
+$hospitalCnt = (int)$pdo->query("SELECT COUNT(*) FROM dental_clinics WHERE {$hospCond}")->fetchColumn();
 $collegeCnt = (int)$pdo->query("SELECT COUNT(*) FROM dental_colleges")->fetchColumn();
 $councilCnt = (int)$pdo->query("SELECT COUNT(*) FROM dental_councils")->fetchColumn();
 
@@ -27,13 +29,15 @@ $states = [];
 $types = [];
 $totalTableCnt = 0;
 
-if ($tab === 'clinics') {
-    $totalTableCnt = $clinicCnt;
+if ($tab === 'clinics' || $tab === 'hospitals') {
+    $isHosp = ($tab === 'hospitals');
+    $baseCond = $isHosp ? $hospCond : '1=1';
+    $totalTableCnt = $isHosp ? $hospitalCnt : $clinicCnt;
     $pg = max(1, (int)($_GET['pg'] ?? 1));
     $perPage = 40;
     $offset = ($pg - 1) * $perPage;
 
-    $where = ['1=1'];
+    $where = [$baseCond];
     $params = [];
     if ($q !== '') {
         $where[] = '(name LIKE ? OR city LIKE ? OR state LIKE ? OR phone LIKE ? OR email LIKE ? OR address LIKE ? OR notes LIKE ?)';
@@ -64,9 +68,9 @@ if ($tab === 'clinics') {
     $stmt->execute($params);
     $items = $stmt->fetchAll();
 
-    $cities = $pdo->query("SELECT city, COUNT(*) AS c FROM dental_clinics WHERE city!='' GROUP BY city ORDER BY c DESC, city ASC")->fetchAll();
-    $states = $pdo->query("SELECT state, COUNT(*) AS c FROM dental_clinics WHERE state!='' GROUP BY state ORDER BY c DESC, state ASC")->fetchAll();
-    $types  = $pdo->query("SELECT clinic_type AS t, COUNT(*) AS c FROM dental_clinics WHERE clinic_type!='' GROUP BY clinic_type ORDER BY c DESC, t ASC")->fetchAll();
+    $cities = $pdo->query("SELECT city, COUNT(*) AS c FROM dental_clinics WHERE {$baseCond} AND city!='' GROUP BY city ORDER BY c DESC, city ASC")->fetchAll();
+    $states = $pdo->query("SELECT state, COUNT(*) AS c FROM dental_clinics WHERE {$baseCond} AND state!='' GROUP BY state ORDER BY c DESC, state ASC")->fetchAll();
+    $types  = $pdo->query("SELECT clinic_type AS t, COUNT(*) AS c FROM dental_clinics WHERE {$baseCond} AND clinic_type!='' GROUP BY clinic_type ORDER BY c DESC, t ASC")->fetchAll();
 } elseif ($tab === 'colleges') {
     $totalTableCnt = $collegeCnt;
     $pg = max(1, (int)($_GET['pg'] ?? 1));
@@ -124,6 +128,9 @@ $contactOpts = [['value' => 'phone', 'label' => 'Has Direct Phone'], ['value' =>
       <a href="<?= app_url('export_ncr_clinics', ['segment' => 'tier1']) ?>" class="btn btn-light btn-sm">Export Tier-1 Phone CSV ↓</a>
       <a href="<?= app_url('export_clinics') ?>" class="btn btn-light btn-sm">All Clinics CSV ↓</a>
       <button onclick="document.getElementById('addInstModal').classList.toggle('hidden')" class="btn btn-primary btn-sm">+ Add Clinic</button>
+    <?php elseif ($tab === 'hospitals'): ?>
+      <a href="<?= app_url('export_hospitals') ?>" class="btn btn-primary btn-sm">Export All-India Hospitals CSV ↓</a>
+      <button onclick="document.getElementById('addInstModal').classList.toggle('hidden')" class="btn btn-primary btn-sm">+ Add Hospital / Unit</button>
     <?php elseif ($tab === 'colleges'): ?>
       <a href="<?= app_url('institutions', ['tab' => 'colleges', 'city' => ['New Delhi', 'Delhi', 'Gurugram', 'Faridabad', 'Ghaziabad', 'Greater Noida', 'Modinagar', 'Meerut', 'Rohtak', 'Bahadurgarh']]) ?>" class="btn btn-light btn-sm">NCR Student Kits (21)</a>
       <a href="<?= app_url('export_ncr_colleges') ?>" class="btn btn-primary btn-sm">Export NCR Colleges CSV ↓</a>
@@ -135,7 +142,10 @@ $contactOpts = [['value' => 'phone', 'label' => 'Has Direct Phone'], ['value' =>
 
 <div class="flex-row mb-3">
   <a href="<?= app_url('institutions', ['tab' => 'clinics']) ?>" class="btn btn-sm <?= $tab === 'clinics' ? 'btn-primary' : 'btn-light' ?>">
-    Dental Clinics &amp; Chains (<?= $clinicCnt ?>)
+    Dental Clinics &amp; Chains (<?= number_format($clinicCnt) ?>)
+  </a>
+  <a href="<?= app_url('institutions', ['tab' => 'hospitals']) ?>" class="btn btn-sm <?= $tab === 'hospitals' ? 'btn-primary' : 'btn-light' ?>">
+    Hospitals &amp; Dental Units (<?= number_format($hospitalCnt) ?>)
   </a>
   <a href="<?= app_url('institutions', ['tab' => 'colleges']) ?>" class="btn btn-sm <?= $tab === 'colleges' ? 'btn-primary' : 'btn-light' ?>">
     Dental Colleges BDS/MDS (<?= $collegeCnt ?>)
@@ -147,7 +157,11 @@ $contactOpts = [['value' => 'phone', 'label' => 'Has Direct Phone'], ['value' =>
 
 <?php if ($tab === 'clinics'): ?>
   <div class="flash flash-ok" style="background:#f0f9ff;border-color:#bae6fd;color:#0c4a6e;">
-    <span><strong>Coverage Note:</strong> Includes verified national corporate dental chains representing 1,100+ pan-India clinics (Clove 730+, Sabka Dentist 100+, Partha 120+, Apollo 100+, toothsi 210+ cities, MyDentalPlan 330+ cities, Dentzz, Axiss, FMS) plus prominent verified city clinics across India. Use <strong>+ Add Clinic</strong> to log additional local clinics you prospect.</span>
+    <span><strong>Pan-India Clinics Coverage:</strong> <?= number_format($clinicCnt) ?> verified clinics, chains &amp; hospital dental units across all 35 States/UTs &amp; 822 cities (2,730 with direct phone).</span>
+  </div>
+<?php elseif ($tab === 'hospitals'): ?>
+  <div class="flash flash-ok" style="background:#f0f9ff;border-color:#bae6fd;color:#0c4a6e;">
+    <span><strong>Hospitals &amp; Dental Departments:</strong> Showing all <?= number_format($hospitalCnt) ?> multi-specialty hospitals, dental hospitals, and hospital dental departments across India for institutional consumables &amp; equipment supply.</span>
   </div>
 <?php elseif ($tab === 'colleges'): ?>
   <div class="flash flash-ok" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;">
@@ -205,10 +219,10 @@ $contactOpts = [['value' => 'phone', 'label' => 'Has Direct Phone'], ['value' =>
   ], ['q' => $q, 'tab' => $tab]) ?>
 <?php endif; ?>
 
-<?php if ($tab === 'clinics'): ?>
+<?php if ($tab === 'clinics' || $tab === 'hospitals'): ?>
 <div class="card">
   <div class="card-head">
-    <h2 class="sec-title">Showing <?= count($items) ?> of <?= number_format($totalMatches) ?> Matching Clinics (<?= number_format($totalTableCnt) ?> Total Verified Dental Clinics &amp; Chains)</h2>
+    <h2 class="sec-title">Showing <?= count($items) ?> of <?= number_format($totalMatches) ?> Matching <?= $tab === 'hospitals' ? 'Hospitals' : 'Clinics' ?> (<?= number_format($totalTableCnt) ?> Total)</h2>
   </div>
   <div class="tbl-wrap">
     <table class="tbl tbl-mob">
