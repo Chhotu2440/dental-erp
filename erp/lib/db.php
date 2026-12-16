@@ -475,7 +475,7 @@ function sync_seed_dealers_v2(PDO $pdo): void {
 function sync_seed_institutions(PDO $pdo): void {
     $v = (string)($pdo->query("SELECT value FROM app_meta WHERE key = 'inst_seed_v'")->fetchColumn() ?: '');
     $cCnt = (int)$pdo->query("SELECT COUNT(*) FROM dental_colleges")->fetchColumn();
-    if (($v === '17' && $cCnt > 0) || !file_exists(SEED_PATH)) {
+    if (($v === '18' && $cCnt > 0) || !file_exists(SEED_PATH)) {
         return;
     }
     @set_time_limit(180);
@@ -557,8 +557,8 @@ function sync_seed_institutions(PDO $pdo): void {
             INSERT INTO roadmap_tasks (task_code, phase, workstream, action_step, owner, timeline, priority, status, exit_criteria)
             VALUES (?,?,?,?,?,?,?,?,?)
             ON CONFLICT(task_code) DO UPDATE SET
-              status=CASE WHEN task_code LIKE 'DC-%' OR task_code IN ('P1-01','P1-02','P1-03') THEN excluded.status ELSE roadmap_tasks.status END,
-              exit_criteria=CASE WHEN task_code LIKE 'DC-%' OR task_code IN ('P1-01','P1-02','P1-03') THEN excluded.exit_criteria ELSE roadmap_tasks.exit_criteria END
+              status=CASE WHEN task_code LIKE 'DC-%' OR task_code IN ('P1-01','P1-02','P1-03','P2-02','P3-01') THEN excluded.status ELSE roadmap_tasks.status END,
+              exit_criteria=CASE WHEN task_code LIKE 'DC-%' OR task_code IN ('P1-01','P1-02','P1-03','P2-02','P3-01') THEN excluded.exit_criteria ELSE roadmap_tasks.exit_criteria END
         ");
         foreach ($bundle['roadmap'] ?? [] as $r) {
             $insRm->execute($r);
@@ -596,7 +596,7 @@ function sync_seed_institutions(PDO $pdo): void {
                 ]);
             }
         }
-        $pdo->prepare("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('inst_seed_v', '17')")->execute();
+        $pdo->prepare("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('inst_seed_v', '18')")->execute();
         $pdo->commit();
     } catch (Throwable $e) {
         $pdo->rollBack();
