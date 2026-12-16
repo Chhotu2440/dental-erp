@@ -71,6 +71,26 @@ if ($page === 'export_anchor_rfq') {
     exit;
 }
 
+if ($page === 'export_oem_top100') {
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="oem_top_100_own_brand_targets_' . date('Ymd') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, ['SKU', 'Product Name', 'Benchmark Competitor Brand', 'Clinical Activity', 'L1 Category', 'Product Group', 'MRP', 'Dentalkart Selling Incl GST', 'GST %', 'Benchmark SP Ex-GST', 'Target OEM Cost @ 45% GM', 'Stretch OEM Cost @ 50% GM', 'Suggested Own-Brand SP Ex-GST (-5%)', 'OEM Quote Ex-GST (Fill)', 'Catalog URL']);
+    $st = $pdo->query("SELECT sku, name, brand_name, clinical_activity, l1_category, product_group, mrp, selling_price, gst_pct, url FROM products WHERE is_oem_target = 1 ORDER BY clinical_activity ASC, brand_name ASC, product_id ASC");
+    foreach ($st->fetchAll() as $r) {
+        $sp = (float)$r['selling_price'];
+        $gst = (float)($r['gst_pct'] ?: 5);
+        $spEx = round($sp / (1.0 + $gst / 100.0), 2);
+        fputcsv($out, [
+            $r['sku'], $r['name'], $r['brand_name'], $r['clinical_activity'], $r['l1_category'], $r['product_group'],
+            $r['mrp'], $sp, $gst, $spEx, round($spEx * 0.55, 2), round($spEx * 0.50, 2), round($spEx * 0.95, 2), '', $r['url']
+        ]);
+    }
+    fclose($out);
+    exit;
+}
+
 if ($page === 'export_dealer_rfq') {
     $did = (int)($_GET['dealer_id'] ?? 0);
     $dSt = $pdo->prepare("SELECT * FROM dealers WHERE id = ?");
@@ -148,6 +168,47 @@ if ($page === 'export_clinics' || $page === 'export_colleges') {
         foreach ($pdo->query("SELECT name, city, state, clinic_type, phone, email, website, address, deal_stage, notes FROM dental_clinics ORDER BY state ASC, city ASC, name ASC") as $r) {
             fputcsv($out, array_values($r));
         }
+    }
+    fclose($out);
+    exit;
+}
+
+if ($page === 'export_ncr_clinics') {
+    $seg = (string)($_GET['segment'] ?? 'ncr');
+    $cities = $seg === 'tier1'
+        ? ['Mumbai', 'Navi Mumbai', 'Thane', 'Pune', 'Bengaluru', 'Hyderabad', 'Secunderabad', 'Chennai']
+        : ['New Delhi', 'Delhi', 'Gurugram', 'Noida', 'Greater Noida', 'Faridabad', 'Ghaziabad'];
+    $ph = implode(',', array_fill(0, count($cities), '?'));
+    $fname = ($seg === 'tier1' ? 'tier1_metro_phone_clinics_' : 'delhi_ncr_outreach_clinics_') . date('Ymd') . '.csv';
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . $fname . '"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, ['Clinic / Chain Name', 'City', 'State', 'Type', 'Phone', 'WhatsApp Pitch URL', 'Email', 'Address', 'Website', 'Outreach Stage']);
+    $sql = "SELECT name, city, state, clinic_type, phone, email, address, website, deal_stage FROM dental_clinics WHERE city IN ({$ph}) " . ($seg === 'tier1' ? "AND trim(coalesce(phone,'')) != '' " : '') . "ORDER BY CASE WHEN trim(coalesce(phone,'')) != '' THEN 0 ELSE 1 END, city ASC, name ASC";
+    $st = $pdo->prepare($sql);
+    $st->execute($cities);
+    foreach ($st->fetchAll() as $r) {
+        $wa = wa_link($r['phone'], "Namaste {$r['name']}, we supply genuine GST-billed dental consumables & instruments across {$r['city']} at 15-35% off MRP. Can we share our clinic rate card on WhatsApp?");
+        fputcsv($out, [$r['name'], $r['city'], $r['state'], $r['clinic_type'], $r['phone'], $wa, $r['email'], $r['address'], $r['website'], $r['deal_stage']]);
+    }
+    fclose($out);
+    exit;
+}
+
+if ($page === 'export_ncr_colleges') {
+    $cities = ['New Delhi', 'Delhi', 'Gurugram', 'Faridabad', 'Ghaziabad', 'Greater Noida', 'Modinagar', 'Meerut', 'Rohtak', 'Bahadurgarh'];
+    $ph = implode(',', array_fill(0, count($cities), '?'));
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="ncr_dental_colleges_student_kits_' . date('Ymd') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, ['DCI ID', 'College Name', 'City', 'State', 'Management Type', 'Courses', 'Phone', 'WhatsApp Pitch URL', 'Email', 'Address', 'Website', 'Outreach Stage']);
+    $st = $pdo->prepare("SELECT dci_id, name, city, state, mgmt_type, courses, phone, email, address, website, deal_stage FROM dental_colleges WHERE city IN ({$ph}) ORDER BY city ASC, name ASC");
+    $st->execute($cities);
+    foreach ($st->fetchAll() as $r) {
+        $wa = wa_link($r['phone'], "Greetings Purchase Dept at {$r['name']} ({$r['city']}). We supply pre-packed BDS/MDS Student Clinical Kits & bulk dept consumables with GST invoicing. May we send our kit quote?");
+        fputcsv($out, [$r['dci_id'], $r['name'], $r['city'], $r['state'], $r['mgmt_type'], $r['courses'], $r['phone'], $wa, $r['email'], $r['address'], $r['website'], $r['deal_stage']]);
     }
     fclose($out);
     exit;

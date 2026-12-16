@@ -1,3 +1,4 @@
+import csv
 import os
 import re
 import sqlite3
@@ -457,7 +458,54 @@ def main():
     set_widths(ws4, [8, 8, 42, 14, 15, 22, 22, 26, 18, 38, 28, 42, 26, 44, 22, 16, 14])
 
     wb.save(OUT_XLSX)
-    print(f"Saved {OUT_XLSX}")
+
+    # Export ready-to-dial / WhatsApp CSV pack segmented by city
+    csv_dir = os.path.join(os.path.dirname(OUT_XLSX), "ncr_tier1_csv_pack")
+    os.makedirs(csv_dir, exist_ok=True)
+    clinic_csv_headers = ["ERP_ID", "Segment", "Clinic_Name", "City", "State", "Clinic_Type", "Phone", "Phone_Type", "WhatsApp_E164", "WhatsApp_Pitch_URL", "Email", "Address", "Website"]
+
+    def write_clinic_csv(fname: str, rows_list, seg_label: str):
+        p = os.path.join(csv_dir, fname)
+        with open(p, "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f)
+            w.writerow(clinic_csv_headers)
+            for row in rows_list:
+                raw_ph, wa_num, kind = extract_phones(row["phone"])
+                w.writerow([
+                    row["id"], seg_label, row["name"], row["city"], row["state"], row["clinic_type"],
+                    raw_ph, kind, wa_num, make_clinic_wa_link(row["name"], row["city"], wa_num),
+                    row["email"] or "", row["address"] or "", row["website"] or ""
+                ])
+        return len(rows_list)
+
+    ncr_phone_only = [r for r in ncr_rows if extract_phones(r["phone"])[0]]
+    csv_counts = {
+        "01_ncr_all_phone_verified_clinics.csv": write_clinic_csv("01_ncr_all_phone_verified_clinics.csv", ncr_phone_only, "Delhi NCR Phone-Verified"),
+        "02_ncr_new_delhi_clinics.csv": write_clinic_csv("02_ncr_new_delhi_clinics.csv", [r for r in ncr_phone_only if r["city"] == "New Delhi"], "New Delhi"),
+        "03_ncr_gurugram_clinics.csv": write_clinic_csv("03_ncr_gurugram_clinics.csv", [r for r in ncr_phone_only if r["city"] == "Gurugram"], "Gurugram"),
+        "04_ncr_noida_greater_noida_clinics.csv": write_clinic_csv("04_ncr_noida_greater_noida_clinics.csv", [r for r in ncr_phone_only if r["city"] in ("Noida", "Greater Noida")], "Noida / Greater Noida"),
+        "05_ncr_faridabad_ghaziabad_clinics.csv": write_clinic_csv("05_ncr_faridabad_ghaziabad_clinics.csv", [r for r in ncr_phone_only if r["city"] in ("Faridabad", "Ghaziabad")], "Faridabad / Ghaziabad"),
+        "07_tier1_bengaluru_phone.csv": write_clinic_csv("07_tier1_bengaluru_phone.csv", [r for r in t1_rows if r["city"] == "Bengaluru"], "Bengaluru Metro"),
+        "08_tier1_mumbai_mmr_phone.csv": write_clinic_csv("08_tier1_mumbai_mmr_phone.csv", [r for r in t1_rows if r["city"] in ("Mumbai", "Navi Mumbai", "Thane")], "Mumbai MMR"),
+        "09_tier1_hyderabad_secunderabad_phone.csv": write_clinic_csv("09_tier1_hyderabad_secunderabad_phone.csv", [r for r in t1_rows if r["city"] in ("Hyderabad", "Secunderabad")], "Hyderabad Metro"),
+        "10_tier1_chennai_phone.csv": write_clinic_csv("10_tier1_chennai_phone.csv", [r for r in t1_rows if r["city"] == "Chennai"], "Chennai Metro"),
+        "11_tier1_pune_phone.csv": write_clinic_csv("11_tier1_pune_phone.csv", [r for r in t1_rows if r["city"] == "Pune"], "Pune Metro"),
+    }
+    with open(os.path.join(csv_dir, "06_ncr_dental_colleges_student_kits.csv"), "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f)
+        w.writerow(["ERP_ID", "DCI_ID", "College_Name", "City", "State", "Management", "Courses", "Phone", "WhatsApp_E164", "WhatsApp_Pitch_URL", "Email", "Address", "Website"])
+        for row in college_rows:
+            raw_ph, wa_num, _ = extract_phones(row["phone"])
+            w.writerow([
+                row["id"], row["dci_id"] or "", row["name"], row["city"], row["state"],
+                row["mgmt_type"] or "", row["courses"] or "", raw_ph, wa_num,
+                make_college_wa_link(row["name"], row["city"], wa_num),
+                row["email"] or "", row["address"] or "", row["website"] or ""
+            ])
+    csv_counts["06_ncr_dental_colleges_student_kits.csv"] = len(college_rows)
+
+    print(f"Saved {OUT_XLSX} + {len(csv_counts)} CSVs in {csv_dir}")
+    print(f"CSV counts: {csv_counts}")
     print(f"NCR clinics: {len(ncr_rows)} (phone={ncr_phone_total}, WA={ncr_wa_total})")
     print(f"Tier-1 clinics with phone: {len(t1_rows)} (WA={t1_wa_total})")
     print(f"NCR & adjacent colleges: {len(college_rows)} (phone={col_phone_total}, WA={col_wa_total})")

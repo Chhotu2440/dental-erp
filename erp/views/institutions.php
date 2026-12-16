@@ -119,10 +119,15 @@ $contactOpts = [['value' => 'phone', 'label' => 'Has Direct Phone'], ['value' =>
   </div>
   <div class="flex-row">
     <?php if ($tab === 'clinics'): ?>
-      <a href="<?= app_url('export_clinics') ?>" class="btn btn-light btn-sm">Export Clinics CSV ↓</a>
+      <a href="<?= app_url('institutions', ['tab' => 'clinics', 'city' => ['New Delhi', 'Gurugram', 'Noida', 'Greater Noida', 'Faridabad', 'Ghaziabad', 'Delhi'], 'hasc' => ['phone']]) ?>" class="btn btn-light btn-sm">NCR Blitz (245)</a>
+      <a href="<?= app_url('export_ncr_clinics', ['segment' => 'ncr']) ?>" class="btn btn-primary btn-sm">Export NCR Outreach CSV ↓</a>
+      <a href="<?= app_url('export_ncr_clinics', ['segment' => 'tier1']) ?>" class="btn btn-light btn-sm">Export Tier-1 Phone CSV ↓</a>
+      <a href="<?= app_url('export_clinics') ?>" class="btn btn-light btn-sm">All Clinics CSV ↓</a>
       <button onclick="document.getElementById('addInstModal').classList.toggle('hidden')" class="btn btn-primary btn-sm">+ Add Clinic</button>
     <?php elseif ($tab === 'colleges'): ?>
-      <a href="<?= app_url('export_colleges') ?>" class="btn btn-light btn-sm">Export Colleges CSV ↓</a>
+      <a href="<?= app_url('institutions', ['tab' => 'colleges', 'city' => ['New Delhi', 'Delhi', 'Gurugram', 'Faridabad', 'Ghaziabad', 'Greater Noida', 'Modinagar', 'Meerut', 'Rohtak', 'Bahadurgarh']]) ?>" class="btn btn-light btn-sm">NCR Student Kits (21)</a>
+      <a href="<?= app_url('export_ncr_colleges') ?>" class="btn btn-primary btn-sm">Export NCR Colleges CSV ↓</a>
+      <a href="<?= app_url('export_colleges') ?>" class="btn btn-light btn-sm">All Colleges CSV ↓</a>
       <button onclick="document.getElementById('addInstModal').classList.toggle('hidden')" class="btn btn-primary btn-sm">+ Add College</button>
     <?php endif; ?>
   </div>

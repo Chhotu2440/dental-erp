@@ -43,6 +43,9 @@ if (!empty($selStatus)) {
     if (in_array('anchor', $selStatus, true)) {
         $stOr[] = 'p.is_anchor = 1';
     }
+    if (in_array('oem_top100', $selStatus, true)) {
+        $stOr[] = 'p.is_oem_target = 1';
+    }
     if ($stOr) {
         $where[] = '(' . implode(' OR ', $stOr) . ')';
     }
@@ -80,6 +83,7 @@ $typeOpts = [
 ];
 $statusOpts = [
     ['value' => 'anchor', 'label' => 'Anchor 1,500 Fast-Moving'],
+    ['value' => 'oem_top100', 'label' => 'Own-Brand OEM Top 100'],
     ['value' => 'quoted', 'label' => 'Has SKU Quotes'],
     ['value' => 'mapped', 'label' => 'Has Brand Dealers'],
 ];
@@ -92,7 +96,9 @@ $activeFilters = ($q !== '' ? 1 : 0) + count($selCats) + count($selBrands) + cou
   </div>
   <div class="flex-row">
     <a href="<?= app_url('products', ['qstatus' => ['anchor']]) ?>" class="btn btn-light btn-sm">Anchor 1,500 SKUs</a>
-    <a href="<?= app_url('export_anchor_rfq') ?>" class="btn btn-primary btn-sm">Export Anchor 1,500 RFQ CSV ↓</a>
+    <a href="<?= app_url('products', ['qstatus' => ['oem_top100']]) ?>" class="btn btn-light btn-sm">OEM Top 100 (P3-01)</a>
+    <a href="<?= app_url('export_anchor_rfq') ?>" class="btn btn-primary btn-sm">Export Anchor RFQ ↓</a>
+    <a href="<?= app_url('export_oem_top100') ?>" class="btn btn-primary btn-sm">Export OEM Top 100 ↓</a>
   </div>
 </div>
 
@@ -117,7 +123,7 @@ $activeFilters = ($q !== '' ? 1 : 0) + count($selCats) + count($selBrands) + cou
     ['key' => 'cat', 'label' => 'Category', 'values' => $selCats],
     ['key' => 'brand', 'label' => 'Brand', 'values' => $selBrands],
     ['key' => 'btype', 'label' => 'Type', 'values' => $selTypes, 'labels' => ['tradeable' => 'Tradeable', 'own' => 'OEM Own-Brand']],
-    ['key' => 'qstatus', 'label' => 'Status', 'values' => $selStatus, 'labels' => ['anchor' => 'Anchor 1,500 SKUs', 'quoted' => 'Has SKU Quotes', 'mapped' => 'Has Brand Dealers']],
+    ['key' => 'qstatus', 'label' => 'Status', 'values' => $selStatus, 'labels' => ['anchor' => 'Anchor 1,500 SKUs', 'oem_top100' => 'Own-Brand OEM Top 100', 'quoted' => 'Has SKU Quotes', 'mapped' => 'Has Brand Dealers']],
 ], ['q' => $q]) ?>
 
 <div class="card">
@@ -150,6 +156,9 @@ $activeFilters = ($q !== '' ? 1 : 0) + count($selCats) + count($selBrands) + cou
               <span class="mono"><?= h($p['sku']) ?></span> · GST <?= (float)$p['gst_pct'] ?>%
               <?php if ((int)($p['is_anchor'] ?? 0) === 1): ?>
                 <span class="badge badge-green">Anchor 1500</span>
+              <?php endif; ?>
+              <?php if ((int)($p['is_oem_target'] ?? 0) === 1): ?>
+                <span class="badge badge-sky">OEM Top 100</span>
               <?php endif; ?>
               <?php if ((int)$p['is_inhouse'] === 1): ?>
                 <span class="badge badge-amber">OEM Equiv</span>

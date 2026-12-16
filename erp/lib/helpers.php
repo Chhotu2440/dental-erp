@@ -11,12 +11,24 @@ function inr(float|int|null $n, int $dec = 0): string {
 }
 
 function wa_link(?string $phone, string $msg = ''): string {
-    $digits = preg_replace('/\D+/', '', (string)$phone);
-    if (strlen($digits) === 10) {
-        $digits = '91' . $digits;
+    $raw = trim((string)$phone);
+    if ($raw === '') return '';
+    $parts = preg_split('/[\/,;\|\n]+/', $raw) ?: [$raw];
+    $picked = '';
+    foreach ($parts as $p) {
+        $d = preg_replace('/\D+/', '', $p);
+        if (strlen($d) === 12 && str_starts_with($d, '91')) {
+            $d = substr($d, 2);
+        } elseif (strlen($d) === 11 && str_starts_with($d, '0')) {
+            $d = substr($d, 1);
+        }
+        if (strlen($d) === 10 && in_array($d[0], ['6', '7', '8', '9'], true)) {
+            $picked = '91' . $d;
+            break;
+        }
     }
-    if (strlen($digits) < 10) return '';
-    return 'https://wa.me/' . $digits . ($msg !== '' ? '?text=' . rawurlencode($msg) : '');
+    if ($picked === '') return '';
+    return 'https://wa.me/' . $picked . ($msg !== '' ? '?text=' . rawurlencode($msg) : '');
 }
 
 function csrf_token(): string {

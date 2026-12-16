@@ -1,3 +1,4 @@
+import csv
 import gzip
 import json
 from collections import Counter, defaultdict
@@ -75,6 +76,21 @@ def _attach_anchors(products: list[dict]) -> set[int]:
     for p in products:
         p["is_anchor"] = 1 if p["product_id"] in anchor_ids else 0
     return anchor_ids
+
+
+def _attach_oem_targets(products: list[dict]) -> set[int]:
+    oem_csv = BASE_DIR / "oem_top_100_launch_targets.csv"
+    oem_ids: set[int] = set()
+    if oem_csv.exists():
+        with oem_csv.open("r", encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f):
+                try:
+                    oem_ids.add(int(row["Product_ID"]))
+                except (KeyError, TypeError, ValueError):
+                    pass
+    for p in products:
+        p["is_oem_target"] = 1 if p["product_id"] in oem_ids else 0
+    return oem_ids
 
 
 def build_brand_terms(dealers: list[dict], brands: list[dict]) -> list[dict]:
@@ -177,11 +193,13 @@ def main() -> None:
                 "has_tier": 1 if r.get("Tier Prices (Bulk)") else 0,
                 "is_institute": 1 if r.get("Institute Applicable") is True else 0,
                 "is_anchor": 0,
+                "is_oem_target": 0,
                 "image_url": r.get("Primary Image URL") or "",
             }
         )
 
     anchor_ids = _attach_anchors(products)
+    oem_ids = _attach_oem_targets(products)
 
     all_brand_names = list(by_brand.keys())
     seen_lower = {b.lower() for b in all_brand_names}
@@ -414,6 +432,7 @@ def main() -> None:
     bundle = {
         "products": products,
         "anchor_ids": sorted(anchor_ids),
+        "oem_target_ids": sorted(oem_ids),
         "brands": brands,
         "dealers": dealers,
         "brand_terms": brand_terms,

@@ -1,3 +1,4 @@
+import csv
 import re
 import sqlite3
 import urllib.parse
@@ -445,7 +446,35 @@ def main():
     set_widths(ws4, [28, 22, 26, 30, 28])
 
     wb.save(OUT_XLSX)
-    print(f"Saved {OUT_XLSX} with {len(selected)} curated OEM target SKUs & {len(oem_dealers)} verified manufacturers.")
+
+    out_csv = r"c:\chhotu\dental\oem_top_100_launch_targets.csv"
+    with open(out_csv, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f)
+        w.writerow([
+            "Rank", "Product_ID", "Benchmark_SKU", "Benchmark_Name", "Competitor_Brand",
+            "Launch_Pillar", "Clinical_Activity", "L1_Category", "Product_Group",
+            "MRP_INR", "Benchmark_SP_Incl_GST", "GST_Pct", "Benchmark_SP_Ex_GST",
+            "Target_OEM_Cost_45Pct_GM", "Stretch_OEM_Cost_50Pct_GM",
+            "Suggested_OwnBrand_SP_Ex_GST", "Pilot_MOQ_Units", "Est_Pilot_Budget_45Pct_INR",
+            "Matched_Indian_OEMs", "Regulatory_CDSCO_Note", "Catalog_URL"
+        ])
+        for idx, (pillar, r) in enumerate(selected, 1):
+            sp = float(r["selling_price"] or 0)
+            gst = float(r["gst_pct"] or 5)
+            sp_ex = round(sp / (1.0 + gst / 100.0), 2)
+            c45 = round(sp_ex * 0.55, 2)
+            c50 = round(sp_ex * 0.50, 2)
+            ob_sp = round(sp_ex * 0.95, 2)
+            moq = 200 if sp <= 150 else (100 if sp <= 400 else (50 if sp <= 1000 else 25))
+            w.writerow([
+                idx, r["product_id"], r["sku"], r["name"], r["brand_name"],
+                pillar, r["clinical_activity"], r["l1_category"],
+                r["product_group"] or r["l2_category"] or "",
+                float(r["mrp"] or 0), sp, gst, sp_ex, c45, c50, ob_sp, moq, round(c45 * moq, 2),
+                OEM_PARTNER_MAP[pillar], REG_CLASS_MAP[pillar], r["url"] or ""
+            ])
+
+    print(f"Saved {OUT_XLSX} + {out_csv} with {len(selected)} curated OEM target SKUs & {len(oem_dealers)} verified manufacturers.")
     print("Brand counts:", {b: sum(1 for _, r in selected if r["brand_name"] == b) for b in brands_present})
 
 

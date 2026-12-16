@@ -71,6 +71,7 @@ function ensure_schema(PDO $pdo): void {
             has_tier INTEGER DEFAULT 0,
             is_institute INTEGER DEFAULT 0,
             is_anchor INTEGER DEFAULT 0,
+            is_oem_target INTEGER DEFAULT 0,
             image_url TEXT
         );
         CREATE INDEX IF NOT EXISTS idx_prod_brand ON products(brand_name);
@@ -249,7 +250,11 @@ function ensure_schema(PDO $pdo): void {
     if (!in_array('is_anchor', $pCols, true)) {
         $pdo->exec("ALTER TABLE products ADD COLUMN is_anchor INTEGER DEFAULT 0");
     }
+    if (!in_array('is_oem_target', $pCols, true)) {
+        $pdo->exec("ALTER TABLE products ADD COLUMN is_oem_target INTEGER DEFAULT 0");
+    }
     $pdo->exec("CREATE INDEX IF NOT EXISTS idx_prod_anchor ON products(is_anchor)");
+    $pdo->exec("CREATE INDEX IF NOT EXISTS idx_prod_oem ON products(is_oem_target)");
 
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS dental_clinics (
@@ -325,8 +330,8 @@ function seed_database(PDO $pdo): void {
                     product_id, sku, parent_id, product_type, name, url, master_category,
                     clinical_activity, product_group, l1_category, l2_category, brand_name,
                     brand_label, is_inhouse, mrp, selling_price, discount_pct, gst_pct,
-                    is_in_stock, has_tier, is_institute, is_anchor, image_url
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    is_in_stock, has_tier, is_institute, is_anchor, is_oem_target, image_url
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             ");
             foreach ($bundle['products'] ?? [] as $p) {
                 $stmtP->execute([
@@ -335,7 +340,7 @@ function seed_database(PDO $pdo): void {
                     $p['product_group'], $p['l1_category'], $p['l2_category'], $p['brand_name'],
                     $p['brand_label'], $p['is_inhouse'], $p['mrp'], $p['selling_price'],
                     $p['discount_pct'], $p['gst_pct'], $p['is_in_stock'], $p['has_tier'],
-                    $p['is_institute'], (int)($p['is_anchor'] ?? 0), $p['image_url'],
+                    $p['is_institute'], (int)($p['is_anchor'] ?? 0), (int)($p['is_oem_target'] ?? 0), $p['image_url'],
                 ]);
             }
         }
@@ -475,7 +480,7 @@ function sync_seed_dealers_v2(PDO $pdo): void {
 function sync_seed_institutions(PDO $pdo): void {
     $v = (string)($pdo->query("SELECT value FROM app_meta WHERE key = 'inst_seed_v'")->fetchColumn() ?: '');
     $cCnt = (int)$pdo->query("SELECT COUNT(*) FROM dental_colleges")->fetchColumn();
-    if (($v === '18' && $cCnt > 0) || !file_exists(SEED_PATH)) {
+    if (($v === '19' && $cCnt > 0) || !file_exists(SEED_PATH)) {
         return;
     }
     @set_time_limit(180);
@@ -571,6 +576,14 @@ function sync_seed_institutions(PDO $pdo): void {
                 $updAnchor->execute([(int)$aid]);
             }
         }
+        $oemIds = $bundle['oem_target_ids'] ?? [];
+        if (!empty($oemIds)) {
+            $pdo->exec("UPDATE products SET is_oem_target = 0");
+            $updOem = $pdo->prepare("UPDATE products SET is_oem_target = 1 WHERE product_id = ?");
+            foreach ($oemIds as $oid) {
+                $updOem->execute([(int)$oid]);
+            }
+        }
         $dIdByName = [];
         foreach ($pdo->query("SELECT id, name FROM dealers")->fetchAll() as $dr) {
             $dIdByName[strtolower(trim((string)$dr['name']))] = (int)$dr['id'];
@@ -596,7 +609,7 @@ function sync_seed_institutions(PDO $pdo): void {
                 ]);
             }
         }
-        $pdo->prepare("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('inst_seed_v', '18')")->execute();
+        $pdo->prepare("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('inst_seed_v', '19')")->execute();
         $pdo->commit();
     } catch (Throwable $e) {
         $pdo->rollBack();
