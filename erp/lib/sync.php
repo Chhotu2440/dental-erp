@@ -66,9 +66,12 @@ function restore_user_snapshot(PDO $pdo, array $snap): void {
 }
 
 function gist_config(): array {
+    $tok = trim((string)(getenv('GITHUB_TOKEN') ?: ''));
+    $gid = trim((string)(getenv('GITHUB_GIST_ID') ?: ''));
+    $skip = ['', 'none', 'skip', 'disabled', 'null', '-'];
     return [
-        'token' => trim((string)(getenv('GITHUB_TOKEN') ?: '')),
-        'gist_id' => trim((string)(getenv('GITHUB_GIST_ID') ?: '')),
+        'token' => in_array(strtolower($tok), $skip, true) ? '' : $tok,
+        'gist_id' => in_array(strtolower($gid), $skip, true) ? '' : $gid,
     ];
 }
 

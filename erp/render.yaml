@@ -9,8 +9,4 @@ services:
       - key: ERP_USER
         value: admin
       - key: ERP_PASS
-        sync: false
-      - key: GITHUB_TOKEN
-        sync: false
-      - key: GITHUB_GIST_ID
-        sync: false
+        value: dental2026
