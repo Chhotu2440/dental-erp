@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ArrowRight, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
 export default function AdSlot({ spot, variant = 'banner', className = '' }) {
@@ -43,9 +43,9 @@ export default function AdSlot({ spot, variant = 'banner', className = '' }) {
   const target = active.target_url || '/shop';
   const isExt = /^https?:\/\//i.test(target);
 
-  const ctaContent = (
-    <span className="inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-900 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition shrink-0">
-      {active.cta_label || 'Explore Offer'} <ArrowRight className="w-3.5 h-3.5" />
+  const ctaButton = (
+    <span className={`inline-flex items-center justify-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-xl shadow-md transition shrink-0 ${isCompact ? 'w-full py-2.5 px-4 text-xs' : 'px-5 py-3 text-xs sm:text-sm'}`}>
+      {active.cta_label || 'Explore Offer'} <ArrowRight className="w-4 h-4" />
     </span>
   );
 
@@ -53,53 +53,53 @@ export default function AdSlot({ spot, variant = 'banner', className = '' }) {
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className={`relative rounded-2xl border border-sky-200/80 bg-gradient-to-r from-sky-50/90 via-white to-teal-50/70 shadow-sm overflow-hidden ${isCompact ? 'p-3.5' : 'p-4 sm:p-5'} ${className}`}
+      className={`relative rounded-2xl bg-gradient-to-r from-slate-900 via-brand-900 to-tealx-700 text-white shadow-lg border border-brand-800/60 overflow-hidden ${isCompact ? 'p-4' : 'p-5 sm:p-6'} ${className}`}
     >
-      <div className={`flex ${isCompact ? 'flex-col gap-2.5' : 'flex-col sm:flex-row sm:items-center justify-between gap-4'}`}>
-        <div className="flex items-center gap-3.5 min-w-0">
+      {/* Subtle Sponsored Micro-Indicator */}
+      <span className="absolute top-2.5 right-3 text-[10px] font-semibold uppercase tracking-wider text-sky-200/75">
+        Sponsored
+      </span>
+
+      <div className={`flex ${isCompact ? 'flex-col gap-3' : 'flex-col md:flex-row md:items-center justify-between gap-5'}`}>
+        <div className="flex items-center gap-4 min-w-0 pr-12 sm:pr-0">
           {active.image_url && !isCompact && (
             <img
               src={active.image_url}
-              alt={active.partner_name}
-              className="w-16 h-14 sm:w-20 sm:h-16 rounded-xl object-cover border border-slate-200 shrink-0 bg-white"
+              alt={active.title}
+              className="w-24 h-16 sm:w-36 sm:h-24 rounded-xl object-cover border border-white/20 shadow shrink-0 bg-white/10"
             />
           )}
-          <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 bg-white border border-sky-200 text-brand-800 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full">
-                <Sparkles className="w-2.5 h-2.5 text-tealx-600" />
-                {active.badge_text || 'Partner Spotlight'}
-              </span>
-              <span className="text-[11px] font-bold text-tealx-700 truncate">{active.partner_name}</span>
-            </div>
-            <div className={`${isCompact ? 'text-xs' : 'text-sm sm:text-base'} font-extrabold text-slate-900 leading-snug`}>
+          <div className="min-w-0 space-y-1.5">
+            <h3 className={`${isCompact ? 'text-sm pr-12' : 'text-base sm:text-xl'} font-extrabold text-white leading-snug tracking-tight`}>
               {active.title}
-            </div>
+            </h3>
             {active.subtitle && (
-              <p className="text-xs text-slate-600 line-clamp-2">{active.subtitle}</p>
+              <p className="text-xs sm:text-sm text-sky-100/90 line-clamp-2 max-w-2xl leading-relaxed">
+                {active.subtitle}
+              </p>
             )}
           </div>
         </div>
 
-        <div className={`flex items-center ${isCompact ? 'justify-between pt-1' : 'justify-between sm:justify-end gap-3'} shrink-0`}>
+        <div className={`flex ${isCompact ? 'flex-col gap-2.5' : 'flex-wrap items-center justify-between md:justify-end gap-3'} shrink-0`}>
           {spotAds.length > 1 && (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center justify-center gap-2">
               <button
                 type="button"
                 aria-label="Previous Partner Ad"
                 onClick={() => setIdx((idx - 1 + spotAds.length) % spotAds.length)}
-                className="p-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600"
+                className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition"
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 {spotAds.map((s, i) => (
                   <button
                     key={s.id}
                     type="button"
                     aria-label={`Ad ${i + 1}`}
                     onClick={() => setIdx(i)}
-                    className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-4 bg-brand-800' : 'w-1.5 bg-slate-300'}`}
+                    className={`h-2 rounded-full transition-all ${i === idx ? 'w-5 bg-amber-400' : 'w-2 bg-white/35 hover:bg-white/60'}`}
                   />
                 ))}
               </div>
@@ -107,17 +107,17 @@ export default function AdSlot({ spot, variant = 'banner', className = '' }) {
                 type="button"
                 aria-label="Next Partner Ad"
                 onClick={() => setIdx((idx + 1) % spotAds.length)}
-                className="p-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600"
+                className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition"
               >
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           )}
 
           {isExt ? (
-            <a href={target} target="_blank" rel="noreferrer" onClick={trackClick}>{ctaContent}</a>
+            <a href={target} target="_blank" rel="noreferrer" onClick={trackClick} className={isCompact ? 'w-full' : ''}>{ctaButton}</a>
           ) : (
-            <Link to={target} onClick={trackClick}>{ctaContent}</Link>
+            <Link to={target} onClick={trackClick} className={isCompact ? 'w-full' : ''}>{ctaButton}</Link>
           )}
         </div>
       </div>

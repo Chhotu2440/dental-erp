@@ -1093,7 +1093,7 @@ export default function AdminPortal() {
                 <h1 className="text-2xl font-extrabold text-slate-900">Partner Ads &amp; Visibility Control ({ads.length})</h1>
                 <p className="text-xs text-slate-500">Manage partner spotlights &amp; carousels with instant master, per-page spot, and per-ad kill switches.</p>
               </div>
-              <button type="button" onClick={() => setAdModal({ partner_name: '', spot: 'home_above_specialty', title: '', subtitle: '', badge_text: 'Partner Spotlight', image_url: '', cta_label: 'Explore Offer', target_url: '/shop', sort_order: 1, is_active: 1 })} className="bg-brand-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+              <button type="button" onClick={() => setAdModal({ partner_name: '', spot: 'home_above_specialty', title: '', subtitle: '', badge_text: '', image_url: '', cta_label: 'Explore Offer', target_url: '/shop', sort_order: 1, is_active: 1 })} className="bg-brand-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
                 <Plus className="w-4 h-4" /> Create Partner Ad
               </button>
             </div>
