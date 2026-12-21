@@ -46,8 +46,8 @@ export default function StudentKitsPage() {
       <div className="bg-gradient-to-r from-brand-900 to-tealx-700 text-white rounded-3xl p-8 flex flex-wrap items-center justify-between gap-6">
         <div className="max-w-2xl space-y-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 px-3 py-1 rounded-full"><GraduationCap className="w-4 h-4" /> {kp.eyebrow || 'Dental College & Clinic Launch Hub'}</div>
-          <h1 className="text-3xl font-extrabold">{kp.headline || 'Student Clinical Kits & Turnkey Clinic Bundles'}</h1>
-          <p className="text-sm text-sky-100">{kp.subheadline || 'Built for individual buyers, BDS 1st–4th Year students, MDS residents, college store officers, and doctors opening a new dental operatory.'}</p>
+          <h1 className="text-3xl font-extrabold">{kp.headline || 'Student Kits & Clinic Setup Packs'}</h1>
+          <p className="text-sm text-sky-100">{kp.subheadline || 'Built for individual buyers, BDS 1st–4th Year students, MDS residents, college store officers, and doctors opening a new dental clinic.'}</p>
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Tag, Sparkles, Building2, Shield, Truck, GraduationCap, Repeat, BadgePercent, ChevronDown } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Tag, ShieldCheck, Building2, Shield, Truck, GraduationCap, Repeat, BadgePercent, ChevronDown } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { apiFetch, formatINR, FALLBACK_IMG } from '../lib/api';
 import ProductCard from '../components/ProductCard';
@@ -61,8 +61,8 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 py-10 md:py-14 grid lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-5">
             <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3.5 py-1.5 rounded-full text-xs font-semibold text-sky-200">
-              <Sparkles className="w-3.5 h-3.5 text-tealx-600" />
-              {hero.eyebrow || 'B2B Dental & Hospital Supply · 16,820+ Genuine SKUs'}
+              <ShieldCheck className="w-3.5 h-3.5 text-tealx-600" />
+              {hero.eyebrow || 'Dental & Medical Supplies · 16,820+ Genuine Products'}
             </span>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
               {hero.headline || 'Stock Your Dental Clinic Smarter with Direct Wholesale Slabs'}
@@ -78,7 +78,7 @@ export default function HomePage() {
                 <GraduationCap className="w-4 h-4 text-brand-700" /> BDS/MDS Kits &amp; Clinic Setup
               </Link>
               <Link to="/clinics-and-hospitals" className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-5 py-3.5 rounded-xl font-semibold text-sm transition">
-                <Building2 className="w-4 h-4" /> Rate Contract RFQ
+                <Building2 className="w-4 h-4" /> Bulk Quote Request
               </Link>
             </div>
             <div className="pt-3 flex flex-wrap gap-5 text-xs font-semibold text-sky-200">
@@ -94,7 +94,7 @@ export default function HomePage() {
             </div>
             <div className="bg-white/5 border border-white/15 backdrop-blur rounded-2xl p-4 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-sky-300">Active B2B Promo Codes</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-sky-300">Storewide Offers</span>
                 <Link to="/shop?hasTier=1" className="text-xs text-tealx-600 font-semibold hover:underline">Bulk Slabs →</Link>
               </div>
               {coupons.slice(0, 2).map((cp) => (

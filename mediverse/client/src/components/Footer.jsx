@@ -92,12 +92,11 @@ export default function Footer() {
         </div>
 
         <div>
-          <div className="font-bold text-white mb-3 text-xs uppercase tracking-wider">SEO, GEO &amp; Direct Desk</div>
-          <p className="text-xs text-slate-400 mb-3">Automated XML Sitemap &amp; AI-Search GEO Discovery:</p>
+          <div className="font-bold text-white mb-3 text-xs uppercase tracking-wider">Quick Links &amp; Support</div>
+          <p className="text-xs text-slate-400 mb-3">Browse our directory or reach our team directly on WhatsApp.</p>
           <div className="flex flex-wrap gap-2 mb-4 text-[11px]">
-            <a href="/sitemap.xml" target="_blank" rel="noreferrer" className="bg-slate-800 px-2.5 py-1 rounded hover:text-white">sitemap.xml</a>
-            <a href="/robots.txt" target="_blank" rel="noreferrer" className="bg-slate-800 px-2.5 py-1 rounded hover:text-white">robots.txt</a>
-            <a href="/llms.txt" target="_blank" rel="noreferrer" className="bg-slate-800 px-2.5 py-1 rounded hover:text-white">llms.txt</a>
+            <a href="/sitemap.xml" target="_blank" rel="noreferrer" className="bg-slate-800 px-2.5 py-1 rounded hover:text-white">Sitemap</a>
+            <a href="/robots.txt" target="_blank" rel="noreferrer" className="bg-slate-800 px-2.5 py-1 rounded hover:text-white">Robots</a>
           </div>
           <a href={waUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold">
             <MessageCircle className="w-4 h-4" /> Chat on WhatsApp

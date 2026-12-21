@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Package, ShoppingBag, Truck, FileText, Users, Tag,
   Settings, Building2, LogOut, Plus, MessageCircle, Edit3, X, Download,
   Briefcase, GraduationCap, MessageSquareQuote, CreditCard, Store, Headphones, Trash2, Search,
-  Factory, Target, Megaphone, Globe
+  Factory, Compass, Megaphone, Globe
 } from 'lucide-react';
 import { apiFetch, formatINR, makeWhatsAppUrl, parseJsonSafe } from '../../lib/api';
 import { useStore } from '../../context/StoreContext';
@@ -157,24 +157,24 @@ export default function AdminPortal() {
   }, [section, prodFilters.join(','), orderStatuses.join(','), leadTypes.join(','), leadStages.join(','), leadSocialOnly, dealerStates.join(','), dealerCredits.join(','), delivStatuses.join(','), invStatuses.join(','), custTypes.join(','), custTiers.join(','), mfgStates.join(','), mfgTypes.join(','), mfgOemOnly, compSegs.join(',')]);
 
   const navItems = [
-    ['dashboard', 'Executive Dashboard', LayoutDashboard, 'dashboard'],
-    ['orders', 'Orders & POS Desk', ShoppingBag, 'orders'],
-    ['deliveries', 'Delivery & AWB', Truck, 'deliveries'],
-    ['billing', 'GST Invoices & GSTR-1', FileText, 'billing'],
-    ['products', 'Products (16,820+)', Package, 'products'],
-    ['procurement', 'Dealers & Supplier POs', Briefcase, 'products'],
-    ['manufacturers', 'India Manufacturers (OEM)', Factory, 'products'],
-    ['customers', 'Clinics & Net-15 Credit', CreditCard, 'orders'],
-    ['kits', 'Student Kits & Bundles', GraduationCap, 'products'],
-    ['merchandising', 'Featured Categories & Brands', Store, 'products'],
-    ['quotes', 'RFQ Quotes & Reviews', MessageSquareQuote, 'leads'],
-    ['support', 'Returns & Help Tickets', Headphones, 'orders'],
-    ['leads', 'India Buyers CRM (9,386)', Building2, 'leads'],
-    ['competitors', 'Competitors Intelligence', Target, 'leads'],
-    ['marketing', 'Coupons & Subscribers', Tag, 'marketing'],
-    ['ads', 'Partner Ads & Spots', Megaphone, 'marketing'],
-    ['staff', 'Staff & RBAC Roles', Users, 'staff'],
-    ['settings', 'Dynamic CMS, SEO & GEO', Settings, 'settings'],
+    ['dashboard', 'Overview', LayoutDashboard, 'dashboard'],
+    ['orders', 'Orders & Billing', ShoppingBag, 'orders'],
+    ['deliveries', 'Deliveries', Truck, 'deliveries'],
+    ['billing', 'Invoices & GST', FileText, 'billing'],
+    ['products', 'Products', Package, 'products'],
+    ['procurement', 'Dealers & POs', Briefcase, 'products'],
+    ['manufacturers', 'Manufacturers', Factory, 'products'],
+    ['customers', 'Customers & Credit', CreditCard, 'orders'],
+    ['kits', 'Student Kits', GraduationCap, 'products'],
+    ['merchandising', 'Categories & Brands', Store, 'products'],
+    ['quotes', 'Quotes & Reviews', MessageSquareQuote, 'leads'],
+    ['support', 'Returns & Support', Headphones, 'orders'],
+    ['leads', 'Clinics & Colleges', Building2, 'leads'],
+    ['competitors', 'Competitors', Compass, 'leads'],
+    ['marketing', 'Offers & Subscribers', Tag, 'marketing'],
+    ['ads', 'Partner Ads', Megaphone, 'marketing'],
+    ['staff', 'Team & Access', Users, 'staff'],
+    ['settings', 'Store Settings & SEO', Settings, 'settings'],
   ].filter(([, , , p]) => can(p));
 
   const downloadAuthCsv = async (endpoint, filename) => {
@@ -287,17 +287,17 @@ export default function AdminPortal() {
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col md:flex-row">
-      <SeoHead title="Mediverse Enterprise Operations ERP" canonicalPath="/admin" />
+      <SeoHead title="Mediverse Admin Panel" canonicalPath="/admin" />
 
       <aside className="w-full md:w-64 bg-slate-900 text-slate-200 shrink-0 p-4 flex flex-col justify-between no-print">
         <div>
           <div className="px-2 pb-4 border-b border-slate-800 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-lg font-extrabold text-white">Mediverse ERP</div>
+              <div className="text-lg font-extrabold text-white">Mediverse Admin</div>
               <div className="text-[11px] text-tealx-600 font-semibold truncate">{staffUser.name}</div>
               <div className="text-[10px] uppercase tracking-wider text-slate-400">{staffUser.role.replace('_', ' ')}</div>
             </div>
-            <Link to="/" title="View Live Storefront" className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 shrink-0"><Store className="w-4 h-4" /></Link>
+            <Link to="/" title="View Storefront" className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 shrink-0"><Store className="w-4 h-4" /></Link>
           </div>
           <nav className="mt-3 space-y-1">
             {navItems.map(([key, label, Icon]) => (
@@ -313,23 +313,23 @@ export default function AdminPortal() {
       </aside>
 
       <main className="flex-1 p-4 md:p-6 overflow-x-hidden space-y-6">
-        {/* EXECUTIVE DASHBOARD + SVG ANALYTICS */}
+        {/* OVERVIEW */}
         {section === 'dashboard' && dash && (
           <div className="space-y-6">
-            <h1 className="text-2xl font-extrabold text-slate-900">Mediverse Enterprise Dashboard</h1>
+            <h1 className="text-2xl font-extrabold text-slate-900">Operations Overview</h1>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               <div className="bg-white rounded-2xl border p-4"><div className="text-[11px] text-slate-500">Revenue</div><div className="text-lg font-black mt-1">{formatINR(dash.ordStats.revenue)}</div></div>
               <div className="bg-white rounded-2xl border p-4"><div className="text-[11px] text-slate-500">GST Collected</div><div className="text-lg font-black text-brand-800 mt-1">{formatINR(dash.ordStats.gst_collected)}</div></div>
               <div className="bg-white rounded-2xl border p-4"><div className="text-[11px] text-slate-500">Pending Dispatch</div><div className="text-lg font-black text-amber-600 mt-1">{dash.ordStats.pending_dispatch || 0}</div></div>
-              <div className="bg-white rounded-2xl border p-4"><div className="text-[11px] text-slate-500">Open RFQs</div><div className="text-lg font-black text-rose-600 mt-1">{dash.quoteStats?.open_quotes || 0}</div></div>
-              <div className="bg-white rounded-2xl border p-4"><div className="text-[11px] text-slate-500">Active SKUs</div><div className="text-lg font-black text-emerald-700 mt-1">{Number(dash.prodStats.total).toLocaleString()}</div></div>
-              <div className="bg-white rounded-2xl border p-4"><div className="text-[11px] text-slate-500">Pan-India Buyers</div><div className="text-lg font-black mt-1">{Number(dash.leadStats.total_leads).toLocaleString()}</div></div>
+              <div className="bg-white rounded-2xl border p-4"><div className="text-[11px] text-slate-500">Open Quotes</div><div className="text-lg font-black text-rose-600 mt-1">{dash.quoteStats?.open_quotes || 0}</div></div>
+              <div className="bg-white rounded-2xl border p-4"><div className="text-[11px] text-slate-500">Active Products</div><div className="text-lg font-black text-emerald-700 mt-1">{Number(dash.prodStats.total).toLocaleString()}</div></div>
+              <div className="bg-white rounded-2xl border p-4"><div className="text-[11px] text-slate-500">Clinics &amp; Colleges</div><div className="text-lg font-black mt-1">{Number(dash.leadStats.total_leads).toLocaleString()}</div></div>
             </div>
 
             <div className="grid lg:grid-cols-2 gap-6">
               {/* Revenue Trend Bars */}
               <div className="bg-white rounded-2xl border p-5 space-y-3">
-                <h2 className="font-bold text-sm text-slate-900">Recent Daily GMV Trend</h2>
+                <h2 className="font-bold text-sm text-slate-900">Daily Sales (Last 7 Days)</h2>
                 <div className="flex items-end gap-3 h-40 pt-4 border-b">
                   {dash.dailySeries.map((d, i) => (
                     <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
@@ -377,11 +377,11 @@ export default function AdminPortal() {
           </div>
         )}
 
-        {/* ORDERS + POS DESK */}
+        {/* ORDERS */}
         {section === 'orders' && (
           <div className="space-y-4">
             <div className="flex flex-wrap justify-between items-center gap-3">
-              <h1 className="text-2xl font-extrabold text-slate-900">Orders &amp; Phone/WhatsApp POS Desk ({orders.length})</h1>
+              <h1 className="text-2xl font-extrabold text-slate-900">Orders &amp; Phone Orders ({orders.length})</h1>
               <div className="flex gap-2">
                 <button type="button" onClick={() => downloadAuthCsv('/api/admin/export/orders', 'mediverse_orders_export.csv')} className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"><Download className="w-4 h-4" /> Export Orders CSV</button>
                 <button type="button" onClick={() => setPosModal(true)} className="bg-brand-800 text-white px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"><Plus className="w-4 h-4" /> Create Phone/WhatsApp Order</button>
@@ -424,7 +424,7 @@ export default function AdminPortal() {
         {/* DELIVERIES */}
         {section === 'deliveries' && (
           <div className="space-y-4">
-            <h1 className="text-2xl font-extrabold text-slate-900">Delivery &amp; AWB Dispatch Tracker ({deliveries.length})</h1>
+            <h1 className="text-2xl font-extrabold text-slate-900">Deliveries &amp; Tracking ({deliveries.length})</h1>
             <div className="bg-white rounded-2xl border p-3.5 space-y-2.5 text-xs">
               <div className="flex flex-wrap gap-2">
                 <input value={delivQ} onChange={(e) => setDelivQ(e.target.value)} placeholder="Search order no, AWB, courier, city..." className="flex-1 min-w-[200px] border rounded-xl px-3 py-2" />
@@ -458,7 +458,7 @@ export default function AdminPortal() {
         {section === 'billing' && (
           <div className="space-y-4">
             <div className="flex flex-wrap justify-between items-center gap-3">
-              <h1 className="text-2xl font-extrabold text-slate-900">GST Tax Invoices &amp; GSTR-1 Export ({invoices.length})</h1>
+              <h1 className="text-2xl font-extrabold text-slate-900">Tax Invoices &amp; GST Export ({invoices.length})</h1>
               <button type="button" onClick={() => downloadAuthCsv('/api/admin/export/gstr1', 'mediverse_gstr1_sales_register.csv')} className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"><Download className="w-4 h-4" /> Export GSTR-1 Sales Register CSV</button>
             </div>
             <div className="bg-white rounded-2xl border p-3.5 space-y-2.5 text-xs">
@@ -498,7 +498,7 @@ export default function AdminPortal() {
         {section === 'products' && (
           <div className="space-y-4">
             <div className="flex flex-wrap justify-between items-center gap-3">
-              <h1 className="text-2xl font-extrabold text-slate-900">Catalog &amp; Inventory Manager</h1>
+              <h1 className="text-2xl font-extrabold text-slate-900">Product Catalog &amp; Stock</h1>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => downloadAuthCsv('/api/admin/export/low-stock', 'mediverse_low_stock_reorder.csv')} className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"><Download className="w-4 h-4" /> Low-Stock Reorder CSV</button>
                 <button type="button" onClick={() => setBulkModal(true)} className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">Bulk Price/Stock CSV</button>
@@ -539,10 +539,10 @@ export default function AdminPortal() {
           </div>
         )}
 
-        {/* PROCUREMENT: 154 DEALERS & PURCHASE ORDERS */}
+        {/* PROCUREMENT: DEALERS & PURCHASE ORDERS */}
         {section === 'procurement' && (
           <div className="space-y-6">
-            <h1 className="text-2xl font-extrabold text-slate-900">Supplier Procurement (154 Dealers &amp; Purchase Orders)</h1>
+            <h1 className="text-2xl font-extrabold text-slate-900">Dealers &amp; Purchase Orders</h1>
             <form onSubmit={async (e) => { e.preventDefault(); const r = await apiFetch('/admin/purchase-orders', { method: 'POST', body: JSON.stringify(poForm) }); showToast(`Created PO ${r.po_number}`); loadSection('procurement'); }} className="bg-white border rounded-2xl p-5 grid sm:grid-cols-4 gap-3 text-xs">
               <select required value={poForm.dealer_id} onChange={(e) => setPoForm({ ...poForm, dealer_id: e.target.value })} className="border rounded-xl px-3 py-2.5 bg-slate-50 font-semibold sm:col-span-2">
                 <option value="">Select Verified Dealer / Manufacturer *</option>
@@ -626,7 +626,7 @@ export default function AdminPortal() {
         {/* REGISTERED BUYERS, CLINICS & CREDIT */}
         {section === 'customers' && (
           <div className="space-y-4">
-            <h1 className="text-2xl font-extrabold text-slate-900">Registered Buyers, Membership &amp; Net-15 Credit ({customers.length})</h1>
+            <h1 className="text-2xl font-extrabold text-slate-900">Customers, Memberships &amp; Credit ({customers.length})</h1>
             <div className="bg-white rounded-2xl border p-3.5 space-y-2.5 text-xs">
               <div className="flex flex-wrap gap-2">
                 <input value={custQ} onChange={(e) => setCustQ(e.target.value)} placeholder="Search name, clinic, phone, email, city, GSTIN..." className="flex-1 min-w-[200px] border rounded-xl px-3 py-2" />
@@ -675,8 +675,8 @@ export default function AdminPortal() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h1 className="text-2xl font-extrabold text-slate-900">Student Kits, Individual Packs &amp; Clinic Bundles ({kits.length})</h1>
-                <p className="text-xs text-slate-500">Create, edit SKU contents, adjust bundle discounts, and manage kit visibility across Storefront &amp; /student-kits.</p>
+                <h1 className="text-2xl font-extrabold text-slate-900">Student Kits &amp; Clinic Packs ({kits.length})</h1>
+                <p className="text-xs text-slate-500">Add or edit kits, update included products, and set bundle discounts.</p>
               </div>
               <button type="button" onClick={() => openKitModal(null)} className="bg-brand-800 hover:bg-brand-900 text-white px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
                 <Plus className="w-4 h-4" /> Create New Kit / Bundle
@@ -724,7 +724,7 @@ export default function AdminPortal() {
         {section === 'merchandising' && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h1 className="text-2xl font-extrabold text-slate-900">Storefront Merchandising (Categories &amp; Brands)</h1>
+              <h1 className="text-2xl font-extrabold text-slate-900">Categories &amp; Brands</h1>
               <div className="flex gap-2">
                 <input value={merchQ} onChange={(e) => setMerchQ(e.target.value)} placeholder="Search category or brand..." className="bg-white border rounded-xl px-3 py-2 text-xs" />
                 <button type="button" onClick={() => loadSection('merchandising')} className="bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-bold">Filter</button>
@@ -1031,10 +1031,10 @@ export default function AdminPortal() {
           </div>
         )}
 
-        {/* COMPETITORS INTELLIGENCE */}
+        {/* COMPETITORS DIRECTORY */}
         {section === 'competitors' && (
           <div className="space-y-4">
-            <h1 className="text-2xl font-extrabold text-slate-900">Medical &amp; Dental E-Commerce Competitors ({competitors.length})</h1>
+            <h1 className="text-2xl font-extrabold text-slate-900">Competitor Directory ({competitors.length})</h1>
             <form onSubmit={async (e) => { e.preventDefault(); await apiFetch('/admin/competitors', { method: 'POST', body: JSON.stringify(newComp) }); showToast('Competitor tracked!'); setNewComp({ name: '', segment: 'Full-Line Marketplace', website_url: '', headquarters: '', key_categories: '', private_labels: '', pricing_notes: '', strengths: '', gaps_opportunity: '', instagram_url: '', facebook_url: '', linkedin_url: '', youtube_url: '' }); loadSection('competitors'); }} className="bg-white border rounded-2xl p-4 grid sm:grid-cols-4 gap-2.5 text-xs">
               <input required placeholder="Competitor Name *" value={newComp.name} onChange={(e) => setNewComp({ ...newComp, name: e.target.value })} className="border rounded-xl px-3 py-2" />
               <select value={newComp.segment} onChange={(e) => setNewComp({ ...newComp, segment: e.target.value })} className="border rounded-xl px-3 py-2 bg-white font-semibold"><option>Full-Line Marketplace</option><option>Consumables &amp; Endo</option><option>Instruments &amp; Ortho</option><option>Dental &amp; Medical Equipment</option><option>Hospital &amp; Lab Supply</option></select>
@@ -1069,7 +1069,7 @@ export default function AdminPortal() {
                   {cp.private_labels && <div><strong>Private Labels:</strong> <span className="text-amber-800 font-semibold">{cp.private_labels}</span></div>}
                   {cp.pricing_notes && <div className="text-slate-600"><strong>Pricing:</strong> {cp.pricing_notes}</div>}
                   {cp.strengths && <div className="text-emerald-800"><strong>Strengths:</strong> {cp.strengths}</div>}
-                  {cp.gaps_opportunity && <div className="text-brand-800"><strong>Mediverse Edge:</strong> {cp.gaps_opportunity}</div>}
+                  {cp.gaps_opportunity && <div className="text-brand-800"><strong>Our Advantage:</strong> {cp.gaps_opportunity}</div>}
                   <div className="flex justify-between items-center pt-2 border-t text-[11px]">
                     <div className="flex gap-2 font-bold">
                       {cp.instagram_url && <a href={cp.instagram_url} target="_blank" rel="noreferrer" className="text-pink-700 hover:underline">IG</a>}
@@ -1090,11 +1090,11 @@ export default function AdminPortal() {
           <div className="space-y-6">
             <div className="flex flex-wrap justify-between items-center gap-3">
               <div>
-                <h1 className="text-2xl font-extrabold text-slate-900">Partner Ads &amp; Visibility Control ({ads.length})</h1>
-                <p className="text-xs text-slate-500">Manage partner spotlights &amp; carousels with instant master, per-page spot, and per-ad kill switches.</p>
+                <h1 className="text-2xl font-extrabold text-slate-900">Partner Ads ({ads.length})</h1>
+                <p className="text-xs text-slate-500">Control partner banners and choose where they appear on the website.</p>
               </div>
               <button type="button" onClick={() => setAdModal({ partner_name: '', spot: 'home_above_specialty', title: '', subtitle: '', badge_text: '', image_url: '', cta_label: 'Explore Offer', target_url: '/shop', sort_order: 1, is_active: 1 })} className="bg-brand-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
-                <Plus className="w-4 h-4" /> Create Partner Ad
+                <Plus className="w-4 h-4" /> New Partner Ad
               </button>
             </div>
 
@@ -1102,8 +1102,8 @@ export default function AdminPortal() {
             <div className="bg-white border rounded-2xl p-5 space-y-4 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
                 <div>
-                  <div className="font-extrabold text-sm text-slate-900">Master Website Ads Switch</div>
-                  <div className="text-slate-500">Turn OFF to immediately hide all partner ads across the entire website.</div>
+                  <div className="font-extrabold text-sm text-slate-900">Storefront Partner Ads</div>
+                  <div className="text-slate-500">Pause or show all partner banners across the entire website.</div>
                 </div>
                 <button
                   type="button"
@@ -1112,11 +1112,11 @@ export default function AdminPortal() {
                     setAdsConfig(next);
                     await apiFetch('/admin/ads-config', { method: 'PUT', body: JSON.stringify(next) });
                     await refreshHome();
-                    showToast(next.enabled ? 'Website Partner Ads ENABLED' : 'ALL Website Partner Ads STOPPED');
+                    showToast(next.enabled ? 'Partner ads are now visible on site' : 'All partner ads paused');
                   }}
                   className={`px-4 py-2 rounded-xl font-extrabold text-xs ${adsConfig.enabled !== false ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}`}
                 >
-                  {adsConfig.enabled !== false ? 'ADS ON (Site-Wide Live)' : 'ADS OFF (All Stopped)'}
+                  {adsConfig.enabled !== false ? 'Visible on Site' : 'Paused Site-Wide'}
                 </button>
               </div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -1142,7 +1142,7 @@ export default function AdminPortal() {
                       className={`p-3 rounded-xl border text-left transition ${isOn ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-100 border-slate-200 text-slate-500'}`}
                     >
                       <div className="font-bold">{spotLabel}</div>
-                      <div className="text-[11px] mt-0.5 font-extrabold">{isOn ? 'Spot Visible ✓' : 'Spot Paused'}</div>
+                      <div className="text-[11px] mt-0.5 font-extrabold">{isOn ? 'Visible' : 'Hidden'}</div>
                     </button>
                   );
                 })}
@@ -1182,7 +1182,7 @@ export default function AdminPortal() {
         {/* DYNAMIC SETTINGS */}
         {section === 'settings' && settings && (
           <div className="space-y-6 max-w-4xl">
-            <h1 className="text-2xl font-extrabold text-slate-900">Dynamic CMS, Kits Page, Membership, FAQs, SEO &amp; GEO</h1>
+            <h1 className="text-2xl font-extrabold text-slate-900">Storefront Content, Membership &amp; SEO</h1>
             {['site_config', 'hero_banner', 'kits_page', 'membership_config', 'payment_config', 'seo_geo', 'marketing'].map((groupKey) => (
               <div key={groupKey} className="bg-white rounded-2xl border p-6 space-y-3">
                 <div className="flex justify-between items-center border-b pb-2">
@@ -1207,7 +1207,7 @@ export default function AdminPortal() {
             {/* Homepage FAQs Dynamic Manager */}
             <div className="bg-white rounded-2xl border p-6 space-y-4">
               <div className="flex justify-between items-center border-b pb-2">
-                <h2 className="font-extrabold text-sm uppercase tracking-wider text-brand-900">Homepage FAQs (SEO Schema + Storefront)</h2>
+                <h2 className="font-extrabold text-sm uppercase tracking-wider text-brand-900">Homepage FAQs</h2>
                 <button type="button" onClick={async () => { await apiFetch('/admin/settings/home_faqs', { method: 'PUT', body: JSON.stringify(settings.home_faqs || { heading: '', items: [] }) }); await refreshHome(); showToast('Published Homepage FAQs live!'); }} className="bg-brand-800 text-white px-4 py-1.5 rounded-xl text-xs font-bold">Save &amp; Publish FAQs</button>
               </div>
               <div className="text-xs space-y-3">
@@ -1236,7 +1236,7 @@ export default function AdminPortal() {
       {posModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
           <form onSubmit={createPosOrder} className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-3 text-xs">
-            <div className="flex justify-between items-center"><h2 className="text-base font-extrabold">Create Phone / WhatsApp B2B Order</h2><button type="button" onClick={() => setPosModal(false)}><X className="w-5 h-5" /></button></div>
+            <div className="flex justify-between items-center"><h2 className="text-base font-extrabold">New Phone / WhatsApp Order</h2><button type="button" onClick={() => setPosModal(false)}><X className="w-5 h-5" /></button></div>
             <div className="grid sm:grid-cols-2 gap-2.5">
               <input required placeholder="Buyer Name *" value={posForm.customer_name} onChange={(e) => setPosForm({ ...posForm, customer_name: e.target.value })} className="border rounded-xl px-3 py-2.5" />
               <input placeholder="Clinic / Hospital Name" value={posForm.clinic_name} onChange={(e) => setPosForm({ ...posForm, clinic_name: e.target.value })} className="border rounded-xl px-3 py-2.5" />
@@ -1386,7 +1386,7 @@ export default function AdminPortal() {
               </select>
               <input required placeholder="Headline Title *" value={adModal.title} onChange={(e) => setAdModal({ ...adModal, title: e.target.value })} className="border rounded-xl px-3 py-2 sm:col-span-2 font-bold" />
               <input placeholder="Subtitle / Offer Copy" value={adModal.subtitle || ''} onChange={(e) => setAdModal({ ...adModal, subtitle: e.target.value })} className="border rounded-xl px-3 py-2 sm:col-span-2" />
-              <input placeholder="Badge (e.g. Partner Spotlight)" value={adModal.badge_text || ''} onChange={(e) => setAdModal({ ...adModal, badge_text: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="Optional Label (leave blank for clean banner)" value={adModal.badge_text || ''} onChange={(e) => setAdModal({ ...adModal, badge_text: e.target.value })} className="border rounded-xl px-3 py-2" />
               <input placeholder="CTA Label (e.g. Explore Offer)" value={adModal.cta_label || ''} onChange={(e) => setAdModal({ ...adModal, cta_label: e.target.value })} className="border rounded-xl px-3 py-2" />
               <input placeholder="Target URL (/shop?brand=...)" value={adModal.target_url || ''} onChange={(e) => setAdModal({ ...adModal, target_url: e.target.value })} className="border rounded-xl px-3 py-2" />
               <input type="number" placeholder="Sort Priority" value={adModal.sort_order ?? 1} onChange={(e) => setAdModal({ ...adModal, sort_order: e.target.value })} className="border rounded-xl px-3 py-2" />
@@ -1429,7 +1429,7 @@ export default function AdminPortal() {
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
           <form onSubmit={saveKitModal} className="bg-white rounded-3xl max-w-3xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto text-xs">
             <div className="flex justify-between items-center border-b pb-3">
-              <h2 className="text-lg font-extrabold text-slate-900">{kitModal.id ? `Edit Kit: ${kitModal.title}` : 'Create Student Kit / Clinic Bundle'}</h2>
+              <h2 className="text-lg font-extrabold text-slate-900">{kitModal.id ? `Edit Kit: ${kitModal.title}` : 'New Student Kit or Clinic Pack'}</h2>
               <button type="button" onClick={() => setKitModal(null)}><X className="w-5 h-5" /></button>
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
@@ -1440,7 +1440,7 @@ export default function AdminPortal() {
                 <option value="bds_3">BDS 3rd Year Student</option>
                 <option value="bds_4">BDS Final Year Student</option>
                 <option value="mds_endo">MDS / Endodontics Resident</option>
-                <option value="new_clinic">New Clinic Turnkey Setup</option>
+                <option value="new_clinic">New Clinic Setup</option>
                 <option value="hospital_dept">Hospital Department Pack</option>
                 <option value="individual">Individual / Home Oral Care</option>
               </select>
