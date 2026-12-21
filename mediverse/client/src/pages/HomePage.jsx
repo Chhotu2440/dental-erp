@@ -5,6 +5,7 @@ import { useStore } from '../context/StoreContext';
 import { apiFetch, formatINR, FALLBACK_IMG } from '../lib/api';
 import ProductCard from '../components/ProductCard';
 import SeoHead from '../components/SeoHead';
+import AdSlot from '../components/AdSlot';
 
 const SPECIALTY_TABS = ['Endodontics', 'Restorative', 'Orthodontics', 'Oral & Maxillofacial Surgery', 'Implantology'];
 
@@ -131,8 +132,13 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Partner Spotlight Ads (Above Explore by Clinical Specialty) */}
+      <section className="max-w-7xl mx-auto px-4 pt-8">
+        <AdSlot spot="home_above_specialty" />
+      </section>
+
       {/* Interactive Clinical Specialty Tab Showcase */}
-      <section className="max-w-7xl mx-auto px-4 pt-12">
+      <section className="max-w-7xl mx-auto px-4 pt-10">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="text-xl font-extrabold text-slate-900">Explore by Clinical Specialty</h2>

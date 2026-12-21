@@ -839,9 +839,9 @@ router.put('/settings/:key', requireStaff('settings'), async (req, res) => {
   res.json({ ok: true });
 });
 
-// CRM Leads (All 9,386+ pan-India Clinics, Hospitals, Colleges + Inquiries)
+// CRM Leads (All 9,386+ pan-India Clinics, Hospitals, Colleges + Inquiries + Social Links)
 router.get('/leads', requireStaff('leads'), async (req, res) => {
-  const { type = '', stage = '', q = '', hasPhone = '' } = req.query;
+  const { type = '', stage = '', q = '', hasPhone = '', hasSocial = '' } = req.query;
   const where = ['1=1'];
   const params = [];
   const types = String(type || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -855,14 +855,17 @@ router.get('/leads', requireStaff('leads'), async (req, res) => {
     params.push(stages);
   }
   if (hasPhone === '1') where.push("trim(coalesce(phone,'')) != ''");
+  if (hasSocial === '1') where.push("(trim(coalesce(website_url,''))!='' OR trim(coalesce(instagram_url,''))!='' OR trim(coalesce(facebook_url,''))!='' OR trim(coalesce(linkedin_url,''))!='' OR trim(coalesce(youtube_url,''))!='')");
   if (String(q).trim()) {
     const like = `%${String(q).trim()}%`;
-    where.push('(name LIKE ? OR city LIKE ? OR state LIKE ? OR phone LIKE ?)');
-    params.push(like, like, like, like);
+    where.push('(name LIKE ? OR city LIKE ? OR state LIKE ? OR phone LIKE ? OR email LIKE ?)');
+    params.push(like, like, like, like, like);
   }
   const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total FROM crm_leads WHERE ${where.join(' AND ')}`, params);
   const [leads] = await pool.query(
-    `SELECT * FROM crm_leads WHERE ${where.join(' AND ')} ORDER BY CASE WHEN trim(coalesce(phone,''))!='' THEN 0 ELSE 1 END, id DESC LIMIT 120`,
+    `SELECT * FROM crm_leads WHERE ${where.join(' AND ')}
+     ORDER BY CASE WHEN trim(coalesce(instagram_url,''))!='' OR trim(coalesce(linkedin_url,''))!='' OR trim(coalesce(website_url,''))!='' THEN 0 ELSE 1 END,
+              CASE WHEN trim(coalesce(phone,''))!='' THEN 0 ELSE 1 END, id DESC LIMIT 120`,
     params
   );
   res.json({ leads, total });
@@ -870,6 +873,148 @@ router.get('/leads', requireStaff('leads'), async (req, res) => {
 
 router.put('/leads/:id/stage', requireStaff('leads'), async (req, res) => {
   await pool.query('UPDATE crm_leads SET stage = ?, assigned_staff_id = ? WHERE id = ?', [req.body.stage, req.staff.id, Number(req.params.id)]);
+  res.json({ ok: true });
+});
+
+router.put('/leads/:id', requireStaff('leads'), async (req, res) => {
+  const { phone = '', email = '', website_url = '', instagram_url = '', facebook_url = '', linkedin_url = '', youtube_url = '', notes = '', stage = 'Prospected' } = req.body || {};
+  await pool.query(
+    `UPDATE crm_leads SET phone=?, email=?, website_url=?, instagram_url=?, facebook_url=?, linkedin_url=?, youtube_url=?, notes=?, stage=?, assigned_staff_id=? WHERE id=?`,
+    [phone.trim(), email.trim(), website_url.trim(), instagram_url.trim(), facebook_url.trim(), linkedin_url.trim(), youtube_url.trim(), notes.trim(), stage, req.staff.id, Number(req.params.id)]
+  );
+  await logActivity(req.staff, 'UPDATE_LEAD_SOCIALS', 'crm_leads', req.params.id, `Updated contact & social links`);
+  res.json({ ok: true });
+});
+
+// Pan-India Dental & Medical Manufacturers Directory
+router.get('/manufacturers', requireStaff('products'), async (req, res) => {
+  const { q = '', state = '', type = '', oem = '' } = req.query;
+  const where = ['1=1'];
+  const params = [];
+  if (String(q).trim()) {
+    const like = `%${String(q).trim()}%`;
+    where.push('(name LIKE ? OR city LIKE ? OR state LIKE ? OR product_lines LIKE ? OR certifications LIKE ?)');
+    params.push(like, like, like, like, like);
+  }
+  const statesList = String(state || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (statesList.length) { where.push('state IN (?)'); params.push(statesList); }
+  const typesList = String(type || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (typesList.length) { where.push('manufacturer_type IN (?)'); params.push(typesList); }
+  if (oem === '1') where.push('oem_available = 1');
+
+  const [manufacturers] = await pool.query(`SELECT * FROM manufacturers WHERE ${where.join(' AND ')} ORDER BY oem_available DESC, id ASC`, params);
+  const [stateRows] = await pool.query("SELECT state, COUNT(*) AS cnt FROM manufacturers WHERE trim(coalesce(state,''))!='' GROUP BY state ORDER BY cnt DESC");
+  res.json({ manufacturers, states: stateRows });
+});
+
+router.post('/manufacturers', requireStaff('products'), async (req, res) => {
+  try {
+    const { name, city = '', state = '', manufacturer_type = 'Indian Manufacturer', product_lines = '', certifications = 'ISO 13485', oem_available = 1, moq_note = '', contact_person = '', phone = '', email = '', website_url = '', instagram_url = '', linkedin_url = '', youtube_url = '', notes = '' } = req.body || {};
+    if (!String(name || '').trim()) return res.status(400).json({ error: 'Manufacturer name required' });
+    const [r] = await pool.query(
+      `INSERT INTO manufacturers (name, city, state, manufacturer_type, product_lines, certifications, oem_available, moq_note, contact_person, phone, email, website_url, instagram_url, linkedin_url, youtube_url, notes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [name.trim(), city.trim(), state.trim(), manufacturer_type, product_lines, certifications, oem_available ? 1 : 0, moq_note, contact_person, phone, email, website_url, instagram_url, linkedin_url, youtube_url, notes]
+    );
+    await logActivity(req.staff, 'CREATE_MANUFACTURER', 'manufacturers', r.insertId, name.trim());
+    res.status(201).json({ id: r.insertId });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete('/manufacturers/:id', requireStaff('products'), async (req, res) => {
+  await pool.query('DELETE FROM manufacturers WHERE id=?', [Number(req.params.id)]);
+  res.json({ ok: true });
+});
+
+// Dental & Medical E-Commerce Competitors Intelligence
+router.get('/competitors', requireStaff('leads'), async (req, res) => {
+  const { q = '', segment = '' } = req.query;
+  const where = ['1=1'];
+  const params = [];
+  if (String(q).trim()) {
+    const like = `%${String(q).trim()}%`;
+    where.push('(name LIKE ? OR key_categories LIKE ? OR private_labels LIKE ? OR headquarters LIKE ?)');
+    params.push(like, like, like, like);
+  }
+  const segs = String(segment || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (segs.length) { where.push('segment IN (?)'); params.push(segs); }
+  const [competitors] = await pool.query(`SELECT * FROM competitors WHERE ${where.join(' AND ')} ORDER BY id ASC`, params);
+  res.json({ competitors });
+});
+
+router.post('/competitors', requireStaff('leads'), async (req, res) => {
+  try {
+    const { name, segment = 'Full-Line Marketplace', website_url = '', headquarters = '', key_categories = '', private_labels = '', pricing_notes = '', strengths = '', gaps_opportunity = '', instagram_url = '', facebook_url = '', linkedin_url = '', youtube_url = '' } = req.body || {};
+    if (!String(name || '').trim()) return res.status(400).json({ error: 'Competitor name required' });
+    const [r] = await pool.query(
+      `INSERT INTO competitors (name, segment, website_url, headquarters, key_categories, private_labels, pricing_notes, strengths, gaps_opportunity, instagram_url, facebook_url, linkedin_url, youtube_url, is_active)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+      [name.trim(), segment, website_url, headquarters, key_categories, private_labels, pricing_notes, strengths, gaps_opportunity, instagram_url, facebook_url, linkedin_url, youtube_url]
+    );
+    await logActivity(req.staff, 'CREATE_COMPETITOR', 'competitors', r.insertId, name.trim());
+    res.status(201).json({ id: r.insertId });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete('/competitors/:id', requireStaff('leads'), async (req, res) => {
+  await pool.query('DELETE FROM competitors WHERE id=?', [Number(req.params.id)]);
+  res.json({ ok: true });
+});
+
+// Partner Ads Manager (Global Kill Switch, Per-Spot Toggles & Ad Carousel CRUD)
+router.get('/ads', requireStaff('marketing'), async (req, res) => {
+  const [ads] = await pool.query('SELECT * FROM partner_ads ORDER BY spot ASC, sort_order ASC, id DESC');
+  const [[cfgRow]] = await pool.query("SELECT value_json FROM site_settings WHERE key_name='ads_config' LIMIT 1");
+  const adsConfig = cfgRow ? JSON.parse(cfgRow.value_json || '{}') : { enabled: true, spots: {} };
+  res.json({ ads, adsConfig });
+});
+
+router.put('/ads-config', requireStaff('marketing'), async (req, res) => {
+  const cfg = req.body || { enabled: true, spots: {} };
+  await pool.query(
+    'INSERT INTO site_settings (key_name, value_json) VALUES ("ads_config", ?) ON DUPLICATE KEY UPDATE value_json = VALUES(value_json)',
+    [JSON.stringify(cfg)]
+  );
+  await logActivity(req.staff, 'UPDATE_ADS_CONFIG', 'site_settings', 'ads_config', `Global enabled=${cfg.enabled}`);
+  res.json({ ok: true, adsConfig: cfg });
+});
+
+router.post('/ads', requireStaff('marketing'), async (req, res) => {
+  try {
+    const { partner_name, spot = 'home_above_specialty', title, subtitle = '', badge_text = 'Partner Spotlight', image_url = '', cta_label = 'Explore Offer', target_url = '/shop', sort_order = 1, is_active = 1, starts_at = null, ends_at = null } = req.body || {};
+    if (!partner_name || !title) return res.status(400).json({ error: 'Partner name and ad title are required' });
+    const [r] = await pool.query(
+      `INSERT INTO partner_ads (partner_name, spot, title, subtitle, badge_text, image_url, cta_label, target_url, sort_order, is_active, starts_at, ends_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [partner_name.trim(), spot, title.trim(), subtitle, badge_text, image_url, cta_label, target_url, Number(sort_order || 0), is_active ? 1 : 0, starts_at || null, ends_at || null]
+    );
+    await logActivity(req.staff, 'CREATE_AD', 'partner_ads', r.insertId, `${partner_name} (${spot})`);
+    res.status(201).json({ id: r.insertId });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.put('/ads/:id', requireStaff('marketing'), async (req, res) => {
+  const { partner_name, spot, title, subtitle = '', badge_text = 'Partner Spotlight', image_url = '', cta_label = 'Explore Offer', target_url = '/shop', sort_order = 0, is_active = 1, starts_at = null, ends_at = null } = req.body || {};
+  await pool.query(
+    `UPDATE partner_ads SET partner_name=?, spot=?, title=?, subtitle=?, badge_text=?, image_url=?, cta_label=?, target_url=?, sort_order=?, is_active=?, starts_at=?, ends_at=? WHERE id=?`,
+    [partner_name, spot, title, subtitle, badge_text, image_url, cta_label, target_url, Number(sort_order || 0), is_active ? 1 : 0, starts_at || null, ends_at || null, Number(req.params.id)]
+  );
+  res.json({ ok: true });
+});
+
+router.put('/ads/:id/toggle', requireStaff('marketing'), async (req, res) => {
+  await pool.query('UPDATE partner_ads SET is_active = NOT is_active WHERE id = ?', [Number(req.params.id)]);
+  res.json({ ok: true });
+});
+
+router.delete('/ads/:id', requireStaff('marketing'), async (req, res) => {
+  await pool.query('DELETE FROM partner_ads WHERE id = ?', [Number(req.params.id)]);
   res.json({ ok: true });
 });
 

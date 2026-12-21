@@ -9,6 +9,7 @@ import { useStore } from '../context/StoreContext';
 import { apiFetch, formatINR, makeWhatsAppUrl, FALLBACK_IMG } from '../lib/api';
 import SeoHead from '../components/SeoHead';
 import InvoiceModal from '../components/InvoiceModal';
+import AdSlot from '../components/AdSlot';
 
 const BUYER_TYPES = [
   ['individual', 'Individual Buyer / Home Care'],
@@ -519,6 +520,12 @@ export default function CustomerAccountPage() {
                 ))}
               </div>
             </div>
+          )}
+
+          {tab === 'orders' ? (
+            <AdSlot spot="orders_tracking" className="mt-5" />
+          ) : (
+            <AdSlot spot="account_profile" className="mt-5" />
           )}
         </div>
       </div>

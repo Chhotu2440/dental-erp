@@ -5,6 +5,7 @@ import { apiFetch } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import SeoHead from '../components/SeoHead';
 import TaxInvoiceView from '../components/TaxInvoiceView';
+import AdSlot from '../components/AdSlot';
 
 export default function TrackOrderPage() {
   const { showToast } = useStore();
@@ -99,6 +100,8 @@ export default function TrackOrderPage() {
           <TaxInvoiceView invoice={result.invoice} order={result.order} items={result.items} site={result.site} />
         </div>
       )}
+
+      <AdSlot spot="orders_tracking" className="no-print" />
     </div>
   );
 }

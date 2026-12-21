@@ -113,11 +113,32 @@ router.get('/storefront/home', async (req, res) => {
     const [[buyerCounts]] = await pool.query(
       "SELECT SUM(source_type='clinic') AS clinics, SUM(source_type='hospital') AS hospitals, SUM(source_type='college') AS colleges FROM crm_leads"
     );
+    const adsConfig = settings.ads_config || { enabled: true, spots: {} };
+    let partnerAds = [];
+    if (adsConfig.enabled !== false) {
+      const [adRows] = await pool.query(
+        `SELECT id, partner_name, spot, title, subtitle, badge_text, image_url, cta_label, target_url, sort_order
+         FROM partner_ads
+         WHERE is_active = 1 AND (starts_at IS NULL OR starts_at <= CURDATE()) AND (ends_at IS NULL OR ends_at >= CURDATE())
+         ORDER BY sort_order ASC, id ASC`
+      );
+      partnerAds = adRows.filter((a) => adsConfig.spots?.[a.spot] !== false);
+    }
 
-    res.json({ settings, categories, brands, activities, bestsellers, under199, oemDeals, kits, coupons, counts, buyerCounts });
+    res.json({ settings, categories, brands, activities, bestsellers, under199, oemDeals, kits, coupons, counts, buyerCounts, adsConfig, partnerAds });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+router.post('/ads/:id/view', async (req, res) => {
+  await pool.query('UPDATE partner_ads SET impressions = impressions + 1 WHERE id = ?', [Number(req.params.id)]).catch(() => {});
+  res.json({ ok: true });
+});
+
+router.post('/ads/:id/click', async (req, res) => {
+  await pool.query('UPDATE partner_ads SET clicks = clicks + 1 WHERE id = ?', [Number(req.params.id)]).catch(() => {});
+  res.json({ ok: true });
 });
 
 router.get('/kits', async (req, res) => {

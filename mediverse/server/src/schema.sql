@@ -390,3 +390,64 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   channel VARCHAR(40) DEFAULT 'email',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE IF NOT EXISTS manufacturers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(200) NOT NULL UNIQUE,
+  city VARCHAR(120) DEFAULT '',
+  state VARCHAR(120) DEFAULT '',
+  manufacturer_type VARCHAR(100) DEFAULT 'Indian Manufacturer',
+  product_lines TEXT,
+  certifications VARCHAR(200) DEFAULT 'ISO 13485, CDSCO',
+  oem_available TINYINT(1) DEFAULT 1,
+  moq_note VARCHAR(160) DEFAULT '',
+  contact_person VARCHAR(140) DEFAULT '',
+  phone VARCHAR(80) DEFAULT '',
+  email VARCHAR(160) DEFAULT '',
+  website_url VARCHAR(255) DEFAULT '',
+  instagram_url VARCHAR(255) DEFAULT '',
+  linkedin_url VARCHAR(255) DEFAULT '',
+  youtube_url VARCHAR(255) DEFAULT '',
+  notes TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS competitors (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(180) NOT NULL UNIQUE,
+  segment VARCHAR(120) DEFAULT 'Full-Line Marketplace',
+  website_url VARCHAR(255) DEFAULT '',
+  headquarters VARCHAR(140) DEFAULT '',
+  key_categories TEXT,
+  private_labels VARCHAR(255) DEFAULT '',
+  pricing_notes VARCHAR(255) DEFAULT '',
+  strengths TEXT,
+  gaps_opportunity TEXT,
+  instagram_url VARCHAR(255) DEFAULT '',
+  facebook_url VARCHAR(255) DEFAULT '',
+  linkedin_url VARCHAR(255) DEFAULT '',
+  youtube_url VARCHAR(255) DEFAULT '',
+  is_active TINYINT(1) DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS partner_ads (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  partner_name VARCHAR(160) NOT NULL,
+  spot VARCHAR(80) NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  subtitle VARCHAR(300) DEFAULT '',
+  badge_text VARCHAR(60) DEFAULT 'Partner Spotlight',
+  image_url VARCHAR(500) DEFAULT '',
+  cta_label VARCHAR(80) DEFAULT 'Explore Offer',
+  target_url VARCHAR(300) DEFAULT '/shop',
+  sort_order INT DEFAULT 0,
+  is_active TINYINT(1) DEFAULT 1,
+  impressions INT DEFAULT 0,
+  clicks INT DEFAULT 0,
+  starts_at DATE NULL,
+  ends_at DATE NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_ads_spot (spot, is_active, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

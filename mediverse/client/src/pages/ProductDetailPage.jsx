@@ -5,6 +5,7 @@ import { apiFetch, formatINR, getEffectiveTierPrice, makeWhatsAppUrl, parseJsonS
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
 import SeoHead from '../components/SeoHead';
+import AdSlot from '../components/AdSlot';
 
 export default function ProductDetailPage() {
   const { slug } = useParams();
@@ -135,6 +136,7 @@ export default function ProductDetailPage() {
               ))}
             </div>
           )}
+          <AdSlot spot="product_below_image" variant="compact" className="mt-2" />
         </div>
 
         <div className="lg:col-span-7 space-y-5">

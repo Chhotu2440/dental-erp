@@ -3,7 +3,8 @@ import { Link, Navigate } from 'react-router-dom';
 import {
   LayoutDashboard, Package, ShoppingBag, Truck, FileText, Users, Tag,
   Settings, Building2, LogOut, Plus, MessageCircle, Edit3, X, Download,
-  Briefcase, GraduationCap, MessageSquareQuote, CreditCard, Store, Headphones, Trash2, Search
+  Briefcase, GraduationCap, MessageSquareQuote, CreditCard, Store, Headphones, Trash2, Search,
+  Factory, Target, Megaphone, Globe
 } from 'lucide-react';
 import { apiFetch, formatINR, makeWhatsAppUrl, parseJsonSafe } from '../../lib/api';
 import { useStore } from '../../context/StoreContext';
@@ -75,7 +76,26 @@ export default function AdminPortal() {
   const [leadTotal, setLeadTotal] = useState(0);
   const [leadTypes, setLeadTypes] = useState([]);
   const [leadStages, setLeadStages] = useState([]);
+  const [leadSocialOnly, setLeadSocialOnly] = useState(false);
   const [leadQ, setLeadQ] = useState('');
+  const [leadModal, setLeadModal] = useState(null);
+
+  const [manufacturers, setManufacturers] = useState([]);
+  const [mfgStatesList, setMfgStatesList] = useState([]);
+  const [mfgQ, setMfgQ] = useState('');
+  const [mfgStates, setMfgStates] = useState([]);
+  const [mfgTypes, setMfgTypes] = useState([]);
+  const [mfgOemOnly, setMfgOemOnly] = useState(false);
+  const [newMfg, setNewMfg] = useState({ name: '', city: '', state: 'Delhi', manufacturer_type: 'Indian Manufacturer', product_lines: '', certifications: 'ISO 13485, CDSCO', oem_available: 1, moq_note: '', phone: '', email: '', website_url: '', instagram_url: '', linkedin_url: '' });
+
+  const [competitors, setCompetitors] = useState([]);
+  const [compQ, setCompQ] = useState('');
+  const [compSegs, setCompSegs] = useState([]);
+  const [newComp, setNewComp] = useState({ name: '', segment: 'Full-Line Marketplace', website_url: '', headquarters: '', key_categories: '', private_labels: '', pricing_notes: '', strengths: '', gaps_opportunity: '', instagram_url: '', facebook_url: '', linkedin_url: '', youtube_url: '' });
+
+  const [ads, setAds] = useState([]);
+  const [adsConfig, setAdsConfig] = useState({ enabled: true, spots: {} });
+  const [adModal, setAdModal] = useState(null);
 
   const toggleArr = (setter, val) => setter((prev) => (prev.includes(val) ? prev.filter((x) => x !== val) : [...prev, val]));
 
@@ -111,9 +131,20 @@ export default function AdminPortal() {
         setSubscribers(res.subscribers || []);
       } else if (sec === 'settings' && can('settings')) setSettings((await apiFetch('/admin/settings')).settings || {});
       else if (sec === 'leads' && can('leads')) {
-        const res = await apiFetch(`/admin/leads?type=${encodeURIComponent(leadTypes.join(','))}&stage=${encodeURIComponent(leadStages.join(','))}&q=${encodeURIComponent(leadQ)}`);
+        const res = await apiFetch(`/admin/leads?type=${encodeURIComponent(leadTypes.join(','))}&stage=${encodeURIComponent(leadStages.join(','))}&hasSocial=${leadSocialOnly ? '1' : ''}&q=${encodeURIComponent(leadQ)}`);
         setLeads(res.leads || []);
         setLeadTotal(res.total || 0);
+      } else if (sec === 'manufacturers' && can('products')) {
+        const res = await apiFetch(`/admin/manufacturers?q=${encodeURIComponent(mfgQ)}&state=${encodeURIComponent(mfgStates.join(','))}&type=${encodeURIComponent(mfgTypes.join(','))}&oem=${mfgOemOnly ? '1' : ''}`);
+        setManufacturers(res.manufacturers || []);
+        setMfgStatesList(res.states || []);
+      } else if (sec === 'competitors' && can('leads')) {
+        const res = await apiFetch(`/admin/competitors?q=${encodeURIComponent(compQ)}&segment=${encodeURIComponent(compSegs.join(','))}`);
+        setCompetitors(res.competitors || []);
+      } else if (sec === 'ads' && can('marketing')) {
+        const res = await apiFetch('/admin/ads');
+        setAds(res.ads || []);
+        setAdsConfig(res.adsConfig || { enabled: true, spots: {} });
       }
     } catch (err) {
       showToast(err.message);
@@ -123,7 +154,7 @@ export default function AdminPortal() {
   useEffect(() => {
     loadSection(section);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [section, prodFilters.join(','), orderStatuses.join(','), leadTypes.join(','), leadStages.join(','), dealerStates.join(','), dealerCredits.join(','), delivStatuses.join(','), invStatuses.join(','), custTypes.join(','), custTiers.join(',')]);
+  }, [section, prodFilters.join(','), orderStatuses.join(','), leadTypes.join(','), leadStages.join(','), leadSocialOnly, dealerStates.join(','), dealerCredits.join(','), delivStatuses.join(','), invStatuses.join(','), custTypes.join(','), custTiers.join(','), mfgStates.join(','), mfgTypes.join(','), mfgOemOnly, compSegs.join(',')]);
 
   const navItems = [
     ['dashboard', 'Executive Dashboard', LayoutDashboard, 'dashboard'],
@@ -132,13 +163,16 @@ export default function AdminPortal() {
     ['billing', 'GST Invoices & GSTR-1', FileText, 'billing'],
     ['products', 'Products (16,820+)', Package, 'products'],
     ['procurement', 'Dealers & Supplier POs', Briefcase, 'products'],
+    ['manufacturers', 'India Manufacturers (OEM)', Factory, 'products'],
     ['customers', 'Clinics & Net-15 Credit', CreditCard, 'orders'],
     ['kits', 'Student Kits & Bundles', GraduationCap, 'products'],
     ['merchandising', 'Featured Categories & Brands', Store, 'products'],
     ['quotes', 'RFQ Quotes & Reviews', MessageSquareQuote, 'leads'],
     ['support', 'Returns & Help Tickets', Headphones, 'orders'],
     ['leads', 'India Buyers CRM (9,386)', Building2, 'leads'],
+    ['competitors', 'Competitors Intelligence', Target, 'leads'],
     ['marketing', 'Coupons & Subscribers', Tag, 'marketing'],
+    ['ads', 'Partner Ads & Spots', Megaphone, 'marketing'],
     ['staff', 'Staff & RBAC Roles', Users, 'staff'],
     ['settings', 'Dynamic CMS, SEO & GEO', Settings, 'settings'],
   ].filter(([, , , p]) => can(p));
@@ -870,13 +904,13 @@ export default function AdminPortal() {
           </div>
         )}
 
-        {/* ALL-INDIA CRM LEADS (9,386+) */}
+        {/* ALL-INDIA CRM LEADS (9,386+) WITH SOCIAL LINKS */}
         {section === 'leads' && (
           <div className="space-y-4">
             <div className="flex flex-wrap justify-between items-center gap-3">
-              <h1 className="text-2xl font-extrabold text-slate-900">All-India Buyers CRM ({leadTotal.toLocaleString()} Total)</h1>
+              <h1 className="text-2xl font-extrabold text-slate-900">All-India Buyers CRM &amp; Socials ({leadTotal.toLocaleString()} Total)</h1>
               <div className="flex gap-2">
-                <input value={leadQ} onChange={(e) => setLeadQ(e.target.value)} placeholder="Search city, clinic, phone..." className="bg-white border rounded-xl px-3 py-2 text-xs" />
+                <input value={leadQ} onChange={(e) => setLeadQ(e.target.value)} placeholder="Search city, clinic, college, phone..." className="bg-white border rounded-xl px-3 py-2 text-xs" />
                 <button type="button" onClick={() => loadSection('leads')} className="bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-bold">Go</button>
               </div>
             </div>
@@ -890,25 +924,257 @@ export default function AdminPortal() {
                 {['Prospected', 'Contacted', 'Quoted', 'Active Buyer', 'Closed'].map((s) => (
                   <button key={s} type="button" onClick={() => toggleArr(setLeadStages, s)} className={`px-2.5 py-1 rounded-full font-bold border ${leadStages.includes(s) ? 'bg-tealx-600 text-white border-tealx-600' : 'bg-slate-50 border-slate-200 text-slate-600'}`}>{s}</button>
                 ))}
-                {(leadTypes.length > 0 || leadStages.length > 0) && <button type="button" onClick={() => { setLeadTypes([]); setLeadStages([]); }} className="text-red-600 font-bold ml-2">Reset</button>}
+                <button type="button" onClick={() => setLeadSocialOnly(!leadSocialOnly)} className={`px-2.5 py-1 rounded-full font-bold border ml-2 ${leadSocialOnly ? 'bg-amber-600 text-white border-amber-600' : 'bg-slate-50 border-slate-200 text-slate-600'}`}>Has Web / Socials</button>
+                {(leadTypes.length > 0 || leadStages.length > 0 || leadSocialOnly) && <button type="button" onClick={() => { setLeadTypes([]); setLeadStages([]); setLeadSocialOnly(false); }} className="text-red-600 font-bold ml-2">Reset</button>}
               </div>
             </div>
             <div className="bg-white rounded-2xl border overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 border-b text-slate-600 uppercase"><tr><th className="p-3">Organization</th><th className="p-3">Segment</th><th className="p-3">Location</th><th className="p-3">Phone</th><th className="p-3">Stage</th><th className="p-3 text-right">WhatsApp</th></tr></thead>
+                <thead className="bg-slate-50 border-b text-slate-600 uppercase"><tr><th className="p-3">Organization</th><th className="p-3">Segment &amp; Location</th><th className="p-3">Contact &amp; Social Channels</th><th className="p-3">Stage</th><th className="p-3 text-right">Actions</th></tr></thead>
                 <tbody>
                   {leads.map((l) => (
                     <tr key={l.id} className="border-b">
-                      <td className="p-3"><div className="font-bold">{l.name}</div><div className="text-slate-500">{l.notes}</div></td>
-                      <td className="p-3 uppercase font-semibold">{l.source_type}</td>
-                      <td className="p-3">{l.city}, {l.state}</td>
-                      <td className="p-3 font-mono">{l.phone || '-'}</td>
+                      <td className="p-3"><div className="font-bold">{l.name}</div><div className="text-slate-500 max-w-xs truncate">{l.notes}</div></td>
+                      <td className="p-3"><span className="uppercase font-semibold text-brand-800">{l.source_type}</span><div className="text-slate-500">{l.city}, {l.state}</div></td>
+                      <td className="p-3 space-y-1">
+                        <div className="font-mono">{l.phone || '-'}</div>
+                        <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
+                          {l.website_url && <a href={l.website_url} target="_blank" rel="noreferrer" className="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded hover:bg-slate-200">Web ↗</a>}
+                          {l.instagram_url && <a href={l.instagram_url} target="_blank" rel="noreferrer" className="bg-pink-50 text-pink-700 px-1.5 py-0.5 rounded hover:bg-pink-100">IG ↗</a>}
+                          {l.facebook_url && <a href={l.facebook_url} target="_blank" rel="noreferrer" className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded hover:bg-blue-100">FB ↗</a>}
+                          {l.linkedin_url && <a href={l.linkedin_url} target="_blank" rel="noreferrer" className="bg-sky-50 text-sky-800 px-1.5 py-0.5 rounded hover:bg-sky-100">LI ↗</a>}
+                          {l.youtube_url && <a href={l.youtube_url} target="_blank" rel="noreferrer" className="bg-red-50 text-red-700 px-1.5 py-0.5 rounded hover:bg-red-100">YT ↗</a>}
+                          {!l.website_url && !l.instagram_url && !l.linkedin_url && (
+                            <a href={`https://www.google.com/search?q=${encodeURIComponent(`${l.name} ${l.city} instagram linkedin`)}`} target="_blank" rel="noreferrer" className="text-slate-400 hover:text-brand-700 underline">Find Socials ↗</a>
+                          )}
+                        </div>
+                      </td>
                       <td className="p-3"><select value={l.stage} onChange={async (e) => { await apiFetch(`/admin/leads/${l.id}/stage`, { method: 'PUT', body: JSON.stringify({ stage: e.target.value }) }); loadSection('leads'); }} className="border rounded-lg px-2 py-1 bg-white">{['Prospected', 'Contacted', 'Quoted', 'Active Buyer', 'Closed'].map((s) => <option key={s}>{s}</option>)}</select></td>
-                      <td className="p-3 text-right">{l.phone && <a href={makeWhatsAppUrl(l.phone, `Hello ${l.name}, greetings from Mediverse Dental Supply.`)} target="_blank" rel="noreferrer" className="text-emerald-700 font-bold hover:underline">WhatsApp ↗</a>}</td>
+                      <td className="p-3 text-right space-x-2 whitespace-nowrap">
+                        <button type="button" onClick={() => setLeadModal({ ...l })} className="text-brand-700 font-bold hover:underline">Edit Socials</button>
+                        {l.phone && <a href={makeWhatsAppUrl(l.phone, `Hello ${l.name}, greetings from Mediverse Dental Supply.`)} target="_blank" rel="noreferrer" className="text-emerald-700 font-bold hover:underline">WA ↗</a>}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {/* PAN-INDIA MANUFACTURERS (DIRECT & OEM) */}
+        {section === 'manufacturers' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <h1 className="text-2xl font-extrabold text-slate-900">Pan-India Dental &amp; Medical Manufacturers ({manufacturers.length})</h1>
+                <p className="text-xs text-slate-500">Direct Indian manufacturers, private-label OEM plants, equipment makers &amp; global India subsidiaries.</p>
+              </div>
+              <button type="button" onClick={() => setMfgOemOnly(!mfgOemOnly)} className={`px-3.5 py-2 rounded-xl text-xs font-bold border ${mfgOemOnly ? 'bg-amber-600 text-white border-amber-600' : 'bg-white border-slate-200 text-slate-700'}`}>OEM / Private Label Ready Only</button>
+            </div>
+            <form onSubmit={async (e) => { e.preventDefault(); await apiFetch('/admin/manufacturers', { method: 'POST', body: JSON.stringify(newMfg) }); showToast('Manufacturer added!'); setNewMfg({ name: '', city: '', state: 'Delhi', manufacturer_type: 'Indian Manufacturer', product_lines: '', certifications: 'ISO 13485, CDSCO', oem_available: 1, moq_note: '', phone: '', email: '', website_url: '', instagram_url: '', linkedin_url: '' }); loadSection('manufacturers'); }} className="bg-white border rounded-2xl p-4 grid sm:grid-cols-4 gap-2.5 text-xs">
+              <input required placeholder="Manufacturer Name *" value={newMfg.name} onChange={(e) => setNewMfg({ ...newMfg, name: e.target.value })} className="border rounded-xl px-3 py-2 sm:col-span-2" />
+              <input placeholder="City" value={newMfg.city} onChange={(e) => setNewMfg({ ...newMfg, city: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="State" value={newMfg.state} onChange={(e) => setNewMfg({ ...newMfg, state: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <select value={newMfg.manufacturer_type} onChange={(e) => setNewMfg({ ...newMfg, manufacturer_type: e.target.value })} className="border rounded-xl px-3 py-2 bg-white font-semibold"><option>Indian Manufacturer</option><option>OEM &amp; Private Label</option><option>Equipment Manufacturer</option><option>Global Subsidiary</option></select>
+              <input placeholder="Product Lines (Composites, Burs, Chairs...)" value={newMfg.product_lines} onChange={(e) => setNewMfg({ ...newMfg, product_lines: e.target.value })} className="border rounded-xl px-3 py-2 sm:col-span-2" />
+              <input placeholder="Website URL" value={newMfg.website_url} onChange={(e) => setNewMfg({ ...newMfg, website_url: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="Phone" value={newMfg.phone} onChange={(e) => setNewMfg({ ...newMfg, phone: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="MOQ / OEM Note" value={newMfg.moq_note} onChange={(e) => setNewMfg({ ...newMfg, moq_note: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="Certifications (ISO 13485, CE)" value={newMfg.certifications} onChange={(e) => setNewMfg({ ...newMfg, certifications: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <button type="submit" className="bg-brand-800 text-white rounded-xl font-bold py-2">+ Add Manufacturer</button>
+            </form>
+            <div className="bg-white border rounded-2xl p-4 space-y-2.5 text-xs">
+              <div className="flex flex-wrap gap-2">
+                <input value={mfgQ} onChange={(e) => setMfgQ(e.target.value)} placeholder="Search manufacturer, product line, certification..." className="flex-1 min-w-[200px] border rounded-xl px-3 py-2" />
+                <button type="button" onClick={() => loadSection('manufacturers')} className="bg-slate-900 text-white px-4 py-2 rounded-xl font-bold">Filter</button>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-bold text-slate-500 mr-1">Type:</span>
+                {['Indian Manufacturer', 'OEM & Private Label', 'Equipment Manufacturer', 'Global Subsidiary'].map((t) => (
+                  <button key={t} type="button" onClick={() => toggleArr(setMfgTypes, t)} className={`px-2.5 py-1 rounded-full font-bold border ${mfgTypes.includes(t) ? 'bg-tealx-600 text-white border-tealx-600' : 'bg-slate-50 border-slate-200 text-slate-600'}`}>{t}</button>
+                ))}
+                <span className="font-bold text-slate-500 ml-2 mr-1">States:</span>
+                {mfgStatesList.map((s) => (
+                  <button key={s.state} type="button" onClick={() => toggleArr(setMfgStates, s.state)} className={`px-2.5 py-1 rounded-full font-bold border ${mfgStates.includes(s.state) ? 'bg-brand-800 text-white border-brand-800' : 'bg-slate-50 border-slate-200 text-slate-600'}`}>{s.state} ({s.cnt})</button>
+                ))}
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4 text-xs">
+              {manufacturers.map((m) => (
+                <div key={m.id} className="bg-white border rounded-2xl p-4 space-y-2">
+                  <div className="flex justify-between items-start gap-2">
+                    <div>
+                      <div className="font-extrabold text-sm text-slate-900">{m.name}</div>
+                      <div className="text-slate-500">{m.city}, {m.state} · <span className="text-brand-800 font-semibold">{m.manufacturer_type}</span></div>
+                    </div>
+                    {m.oem_available === 1 && <span className="bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full font-bold text-[10px] shrink-0">OEM Ready</span>}
+                  </div>
+                  <div className="text-slate-700"><strong>Lines:</strong> {m.product_lines}</div>
+                  <div className="flex flex-wrap gap-2 text-[11px] text-slate-500"><span><strong>Certs:</strong> {m.certifications}</span>{m.moq_note && <span>· <strong>MOQ:</strong> {m.moq_note}</span>}</div>
+                  {m.notes && <div className="text-slate-500">{m.notes}</div>}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
+                    <div className="flex flex-wrap gap-2 font-bold text-[11px]">
+                      {m.website_url && <a href={m.website_url} target="_blank" rel="noreferrer" className="text-brand-700 hover:underline inline-flex items-center gap-0.5"><Globe className="w-3 h-3" /> Web</a>}
+                      {m.instagram_url && <a href={m.instagram_url} target="_blank" rel="noreferrer" className="text-pink-700 hover:underline">IG</a>}
+                      {m.linkedin_url && <a href={m.linkedin_url} target="_blank" rel="noreferrer" className="text-sky-800 hover:underline">LI</a>}
+                      {m.youtube_url && <a href={m.youtube_url} target="_blank" rel="noreferrer" className="text-red-700 hover:underline">YT</a>}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      {m.phone && <a href={makeWhatsAppUrl(m.phone, `Hello ${m.name}, Mediverse procurement & OEM inquiry.`)} target="_blank" rel="noreferrer" className="text-emerald-700 font-bold">WA RFQ ↗</a>}
+                      <button type="button" onClick={async () => { await apiFetch(`/admin/manufacturers/${m.id}`, { method: 'DELETE' }); loadSection('manufacturers'); }} className="text-red-500 font-bold">Delete</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* COMPETITORS INTELLIGENCE */}
+        {section === 'competitors' && (
+          <div className="space-y-4">
+            <h1 className="text-2xl font-extrabold text-slate-900">Medical &amp; Dental E-Commerce Competitors ({competitors.length})</h1>
+            <form onSubmit={async (e) => { e.preventDefault(); await apiFetch('/admin/competitors', { method: 'POST', body: JSON.stringify(newComp) }); showToast('Competitor tracked!'); setNewComp({ name: '', segment: 'Full-Line Marketplace', website_url: '', headquarters: '', key_categories: '', private_labels: '', pricing_notes: '', strengths: '', gaps_opportunity: '', instagram_url: '', facebook_url: '', linkedin_url: '', youtube_url: '' }); loadSection('competitors'); }} className="bg-white border rounded-2xl p-4 grid sm:grid-cols-4 gap-2.5 text-xs">
+              <input required placeholder="Competitor Name *" value={newComp.name} onChange={(e) => setNewComp({ ...newComp, name: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <select value={newComp.segment} onChange={(e) => setNewComp({ ...newComp, segment: e.target.value })} className="border rounded-xl px-3 py-2 bg-white font-semibold"><option>Full-Line Marketplace</option><option>Consumables &amp; Endo</option><option>Instruments &amp; Ortho</option><option>Dental &amp; Medical Equipment</option><option>Hospital &amp; Lab Supply</option></select>
+              <input placeholder="Website URL" value={newComp.website_url} onChange={(e) => setNewComp({ ...newComp, website_url: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="HQ City" value={newComp.headquarters} onChange={(e) => setNewComp({ ...newComp, headquarters: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="Key Categories Sold" value={newComp.key_categories} onChange={(e) => setNewComp({ ...newComp, key_categories: e.target.value })} className="border rounded-xl px-3 py-2 sm:col-span-2" />
+              <input placeholder="Private Labels / OEM Lines" value={newComp.private_labels} onChange={(e) => setNewComp({ ...newComp, private_labels: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <button type="submit" className="bg-brand-800 text-white rounded-xl font-bold py-2">+ Track Competitor</button>
+            </form>
+            <div className="bg-white border rounded-2xl p-3.5 space-y-2 text-xs">
+              <div className="flex flex-wrap gap-2">
+                <input value={compQ} onChange={(e) => setCompQ(e.target.value)} placeholder="Search competitor, private label, category..." className="flex-1 min-w-[200px] border rounded-xl px-3 py-2" />
+                <button type="button" onClick={() => loadSection('competitors')} className="bg-slate-900 text-white px-4 py-2 rounded-xl font-bold">Filter</button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {['Full-Line Marketplace', 'Consumables & Endo', 'Instruments & Ortho', 'Dental & Medical Equipment', 'Hospital & Lab Supply'].map((seg) => (
+                  <button key={seg} type="button" onClick={() => toggleArr(setCompSegs, seg)} className={`px-2.5 py-1 rounded-full font-bold border ${compSegs.includes(seg) ? 'bg-brand-800 text-white border-brand-800' : 'bg-slate-50 border-slate-200 text-slate-600'}`}>{seg}</button>
+                ))}
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4 text-xs">
+              {competitors.map((cp) => (
+                <div key={cp.id} className="bg-white border rounded-2xl p-5 space-y-2">
+                  <div className="flex justify-between items-start gap-2">
+                    <div>
+                      <div className="font-extrabold text-sm text-slate-900">{cp.name}</div>
+                      <div className="text-slate-500">{cp.headquarters} · <span className="text-brand-800 font-bold">{cp.segment}</span></div>
+                    </div>
+                    {cp.website_url && <a href={cp.website_url} target="_blank" rel="noreferrer" className="bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-bold text-slate-800 shrink-0">Visit Site ↗</a>}
+                  </div>
+                  <div><strong>Categories:</strong> {cp.key_categories}</div>
+                  {cp.private_labels && <div><strong>Private Labels:</strong> <span className="text-amber-800 font-semibold">{cp.private_labels}</span></div>}
+                  {cp.pricing_notes && <div className="text-slate-600"><strong>Pricing:</strong> {cp.pricing_notes}</div>}
+                  {cp.strengths && <div className="text-emerald-800"><strong>Strengths:</strong> {cp.strengths}</div>}
+                  {cp.gaps_opportunity && <div className="text-brand-800"><strong>Mediverse Edge:</strong> {cp.gaps_opportunity}</div>}
+                  <div className="flex justify-between items-center pt-2 border-t text-[11px]">
+                    <div className="flex gap-2 font-bold">
+                      {cp.instagram_url && <a href={cp.instagram_url} target="_blank" rel="noreferrer" className="text-pink-700 hover:underline">IG</a>}
+                      {cp.facebook_url && <a href={cp.facebook_url} target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">FB</a>}
+                      {cp.linkedin_url && <a href={cp.linkedin_url} target="_blank" rel="noreferrer" className="text-sky-800 hover:underline">LI</a>}
+                      {cp.youtube_url && <a href={cp.youtube_url} target="_blank" rel="noreferrer" className="text-red-700 hover:underline">YT</a>}
+                    </div>
+                    <button type="button" onClick={async () => { await apiFetch(`/admin/competitors/${cp.id}`, { method: 'DELETE' }); loadSection('competitors'); }} className="text-red-500 font-bold">Remove</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* PARTNER ADS MANAGER (GLOBAL + PER-SPOT + PER-AD CONTROLS) */}
+        {section === 'ads' && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <h1 className="text-2xl font-extrabold text-slate-900">Partner Ads &amp; Visibility Control ({ads.length})</h1>
+                <p className="text-xs text-slate-500">Manage partner spotlights &amp; carousels with instant master, per-page spot, and per-ad kill switches.</p>
+              </div>
+              <button type="button" onClick={() => setAdModal({ partner_name: '', spot: 'home_above_specialty', title: '', subtitle: '', badge_text: 'Partner Spotlight', image_url: '', cta_label: 'Explore Offer', target_url: '/shop', sort_order: 1, is_active: 1 })} className="bg-brand-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+                <Plus className="w-4 h-4" /> Create Partner Ad
+              </button>
+            </div>
+
+            {/* Global Master Switch + Per-Spot Toggles */}
+            <div className="bg-white border rounded-2xl p-5 space-y-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+                <div>
+                  <div className="font-extrabold text-sm text-slate-900">Master Website Ads Switch</div>
+                  <div className="text-slate-500">Turn OFF to immediately hide all partner ads across the entire website.</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const next = { ...adsConfig, enabled: adsConfig.enabled === false };
+                    setAdsConfig(next);
+                    await apiFetch('/admin/ads-config', { method: 'PUT', body: JSON.stringify(next) });
+                    await refreshHome();
+                    showToast(next.enabled ? 'Website Partner Ads ENABLED' : 'ALL Website Partner Ads STOPPED');
+                  }}
+                  className={`px-4 py-2 rounded-xl font-extrabold text-xs ${adsConfig.enabled !== false ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}`}
+                >
+                  {adsConfig.enabled !== false ? 'ADS ON (Site-Wide Live)' : 'ADS OFF (All Stopped)'}
+                </button>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                {[
+                  ['home_above_specialty', 'Homepage (Above Specialty)'],
+                  ['product_below_image', 'Product Page (Below Image)'],
+                  ['cart_below_items', 'Cart Page (Bottom)'],
+                  ['orders_tracking', 'Orders & Tracking Pages'],
+                  ['account_profile', 'Account Profile Pages'],
+                ].map(([spotKey, spotLabel]) => {
+                  const isOn = adsConfig.spots?.[spotKey] !== false;
+                  return (
+                    <button
+                      key={spotKey}
+                      type="button"
+                      onClick={async () => {
+                        const next = { ...adsConfig, spots: { ...(adsConfig.spots || {}), [spotKey]: !isOn } };
+                        setAdsConfig(next);
+                        await apiFetch('/admin/ads-config', { method: 'PUT', body: JSON.stringify(next) });
+                        await refreshHome();
+                        showToast(`${spotLabel}: ${!isOn ? 'Visible' : 'Hidden'}`);
+                      }}
+                      className={`p-3 rounded-xl border text-left transition ${isOn ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-100 border-slate-200 text-slate-500'}`}
+                    >
+                      <div className="font-bold">{spotLabel}</div>
+                      <div className="text-[11px] mt-0.5 font-extrabold">{isOn ? 'Spot Visible ✓' : 'Spot Paused'}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4 text-xs">
+              {ads.map((a) => (
+                <div key={a.id} className="bg-white border rounded-2xl p-4 space-y-2.5">
+                  <div className="flex justify-between items-start gap-2">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase bg-brand-50 text-brand-800 px-2 py-0.5 rounded-full">{a.spot.replace(/_/g, ' ')}</span>
+                      <div className="font-extrabold text-sm text-slate-900 mt-1">{a.partner_name} — {a.title}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => { await apiFetch(`/admin/ads/${a.id}/toggle`, { method: 'PUT' }); await refreshHome(); loadSection('ads'); }}
+                      className={`px-2.5 py-1 rounded-full font-bold shrink-0 ${a.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`}
+                    >
+                      {a.is_active ? 'Active' : 'Paused'}
+                    </button>
+                  </div>
+                  <div className="text-slate-600">{a.subtitle}</div>
+                  <div className="flex flex-wrap justify-between items-center gap-2 pt-2 border-t text-[11px] text-slate-500">
+                    <span>Priority #{a.sort_order} · {a.impressions} views · {a.clicks} clicks</span>
+                    <div className="space-x-3">
+                      <button type="button" onClick={() => setAdModal({ ...a })} className="text-brand-700 font-bold">Edit</button>
+                      <button type="button" onClick={async () => { await apiFetch(`/admin/ads/${a.id}`, { method: 'DELETE' }); await refreshHome(); loadSection('ads'); }} className="text-red-600 font-bold">Delete</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -1057,6 +1323,80 @@ export default function AdminPortal() {
       )}
 
       <InvoiceModal data={invModal} onClose={() => setInvModal(null)} />
+
+      {/* Edit CRM Lead Contact & Social Media Links Modal */}
+      {leadModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              await apiFetch(`/admin/leads/${leadModal.id}`, { method: 'PUT', body: JSON.stringify(leadModal) });
+              showToast('Updated organization contact & social links!');
+              setLeadModal(null);
+              loadSection('leads');
+            }}
+            className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-3 text-xs"
+          >
+            <div className="flex justify-between items-center border-b pb-2">
+              <h2 className="text-base font-extrabold truncate">{leadModal.name}</h2>
+              <button type="button" onClick={() => setLeadModal(null)}><X className="w-5 h-5" /></button>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-2.5">
+              <input placeholder="Phone" value={leadModal.phone || ''} onChange={(e) => setLeadModal({ ...leadModal, phone: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="Email" value={leadModal.email || ''} onChange={(e) => setLeadModal({ ...leadModal, email: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="Website URL" value={leadModal.website_url || ''} onChange={(e) => setLeadModal({ ...leadModal, website_url: e.target.value })} className="border rounded-xl px-3 py-2 sm:col-span-2" />
+              <input placeholder="Instagram URL" value={leadModal.instagram_url || ''} onChange={(e) => setLeadModal({ ...leadModal, instagram_url: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="Facebook URL" value={leadModal.facebook_url || ''} onChange={(e) => setLeadModal({ ...leadModal, facebook_url: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="LinkedIn URL" value={leadModal.linkedin_url || ''} onChange={(e) => setLeadModal({ ...leadModal, linkedin_url: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="YouTube URL" value={leadModal.youtube_url || ''} onChange={(e) => setLeadModal({ ...leadModal, youtube_url: e.target.value })} className="border rounded-xl px-3 py-2" />
+            </div>
+            <textarea rows={2} placeholder="Notes" value={leadModal.notes || ''} onChange={(e) => setLeadModal({ ...leadModal, notes: e.target.value })} className="w-full border rounded-xl px-3 py-2" />
+            <button type="submit" className="w-full py-2.5 rounded-xl bg-brand-800 text-white font-bold">Save Social &amp; Contact Info</button>
+          </form>
+        </div>
+      )}
+
+      {/* Create / Edit Partner Ad Modal */}
+      {adModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (adModal.id) await apiFetch(`/admin/ads/${adModal.id}`, { method: 'PUT', body: JSON.stringify(adModal) });
+              else await apiFetch('/admin/ads', { method: 'POST', body: JSON.stringify(adModal) });
+              showToast('Partner ad saved & published!');
+              setAdModal(null);
+              await refreshHome();
+              loadSection('ads');
+            }}
+            className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-3 text-xs"
+          >
+            <div className="flex justify-between items-center border-b pb-2">
+              <h2 className="text-base font-extrabold">{adModal.id ? 'Edit Partner Ad' : 'Create Partner Ad'}</h2>
+              <button type="button" onClick={() => setAdModal(null)}><X className="w-5 h-5" /></button>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-2.5">
+              <input required placeholder="Partner / Brand Name *" value={adModal.partner_name} onChange={(e) => setAdModal({ ...adModal, partner_name: e.target.value })} className="border rounded-xl px-3 py-2 font-bold" />
+              <select value={adModal.spot} onChange={(e) => setAdModal({ ...adModal, spot: e.target.value })} className="border rounded-xl px-3 py-2 bg-white font-semibold">
+                <option value="home_above_specialty">Homepage (Above Specialty)</option>
+                <option value="product_below_image">Product Page (Below Image)</option>
+                <option value="cart_below_items">Cart Page (Bottom)</option>
+                <option value="orders_tracking">Orders &amp; Tracking Pages</option>
+                <option value="account_profile">Account Profile Pages</option>
+              </select>
+              <input required placeholder="Headline Title *" value={adModal.title} onChange={(e) => setAdModal({ ...adModal, title: e.target.value })} className="border rounded-xl px-3 py-2 sm:col-span-2 font-bold" />
+              <input placeholder="Subtitle / Offer Copy" value={adModal.subtitle || ''} onChange={(e) => setAdModal({ ...adModal, subtitle: e.target.value })} className="border rounded-xl px-3 py-2 sm:col-span-2" />
+              <input placeholder="Badge (e.g. Partner Spotlight)" value={adModal.badge_text || ''} onChange={(e) => setAdModal({ ...adModal, badge_text: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="CTA Label (e.g. Explore Offer)" value={adModal.cta_label || ''} onChange={(e) => setAdModal({ ...adModal, cta_label: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="Target URL (/shop?brand=...)" value={adModal.target_url || ''} onChange={(e) => setAdModal({ ...adModal, target_url: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input type="number" placeholder="Sort Priority" value={adModal.sort_order ?? 1} onChange={(e) => setAdModal({ ...adModal, sort_order: e.target.value })} className="border rounded-xl px-3 py-2" />
+              <input placeholder="Banner Image URL (optional)" value={adModal.image_url || ''} onChange={(e) => setAdModal({ ...adModal, image_url: e.target.value })} className="border rounded-xl px-3 py-2 sm:col-span-2" />
+              <label className="flex items-center gap-2 font-bold sm:col-span-2"><input type="checkbox" checked={Boolean(adModal.is_active)} onChange={(e) => setAdModal({ ...adModal, is_active: e.target.checked ? 1 : 0 })} /> Ad Active</label>
+            </div>
+            <button type="submit" className="w-full py-2.5 rounded-xl bg-brand-800 text-white font-bold">Save Partner Ad</button>
+          </form>
+        </div>
+      )}
 
       {/* Bulk Price / Stock Updater Modal */}
       {bulkModal && (

@@ -7,7 +7,7 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "seed": "node src/seed.js",
-    "migrate": "node src/migrate_v2.js && node src/migrate_v3.js && node src/migrate_v4.js"
+    "migrate": "node src/migrate_v2.js && node src/migrate_v3.js && node src/migrate_v4.js && node src/migrate_v5.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

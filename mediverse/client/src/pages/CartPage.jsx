@@ -5,6 +5,7 @@ import { useStore } from '../context/StoreContext';
 import { apiFetch, formatINR, getEffectiveTierPrice, parseJsonSafe, FALLBACK_IMG } from '../lib/api';
 import ProductCard from '../components/ProductCard';
 import SeoHead from '../components/SeoHead';
+import AdSlot from '../components/AdSlot';
 
 export default function CartPage() {
   const { cart, cartSummary, addToCart, updateCartQty, removeFromCart, clearCart, homeData, customerUser, showToast } = useStore();
@@ -148,6 +149,9 @@ export default function CartPage() {
           </div>
         </div>
       )}
+
+      {/* Partner Spotlight Ads (Bottom of Cart & Summary) */}
+      <AdSlot spot="cart_below_items" />
 
       {/* Quick Order by SKU Pad (Requisition / Fast Reorder) */}
       <div className="bg-white rounded-2xl border border-slate-200 p-5 max-w-2xl space-y-2.5 text-xs">
