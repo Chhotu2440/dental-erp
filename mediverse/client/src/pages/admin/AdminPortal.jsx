@@ -908,7 +908,10 @@ export default function AdminPortal() {
         {section === 'leads' && (
           <div className="space-y-4">
             <div className="flex flex-wrap justify-between items-center gap-3">
-              <h1 className="text-2xl font-extrabold text-slate-900">All-India Buyers CRM &amp; Socials ({leadTotal.toLocaleString()} Total)</h1>
+              <div>
+                <h1 className="text-2xl font-extrabold text-slate-900">Clinics, Hospitals &amp; Colleges ({leadTotal.toLocaleString()})</h1>
+                <p className="text-xs text-slate-500">Click &ldquo;Has Web / Socials&rdquo; to filter organizations with verified Website, Instagram, Facebook, LinkedIn, or YouTube links.</p>
+              </div>
               <div className="flex gap-2">
                 <input value={leadQ} onChange={(e) => setLeadQ(e.target.value)} placeholder="Search city, clinic, college, phone..." className="bg-white border rounded-xl px-3 py-2 text-xs" />
                 <button type="button" onClick={() => loadSection('leads')} className="bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-bold">Go</button>
@@ -938,14 +941,14 @@ export default function AdminPortal() {
                       <td className="p-3"><span className="uppercase font-semibold text-brand-800">{l.source_type}</span><div className="text-slate-500">{l.city}, {l.state}</div></td>
                       <td className="p-3 space-y-1">
                         <div className="font-mono">{l.phone || '-'}</div>
-                        <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
-                          {l.website_url && <a href={l.website_url} target="_blank" rel="noreferrer" className="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded hover:bg-slate-200">Web ↗</a>}
-                          {l.instagram_url && <a href={l.instagram_url} target="_blank" rel="noreferrer" className="bg-pink-50 text-pink-700 px-1.5 py-0.5 rounded hover:bg-pink-100">IG ↗</a>}
-                          {l.facebook_url && <a href={l.facebook_url} target="_blank" rel="noreferrer" className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded hover:bg-blue-100">FB ↗</a>}
-                          {l.linkedin_url && <a href={l.linkedin_url} target="_blank" rel="noreferrer" className="bg-sky-50 text-sky-800 px-1.5 py-0.5 rounded hover:bg-sky-100">LI ↗</a>}
-                          {l.youtube_url && <a href={l.youtube_url} target="_blank" rel="noreferrer" className="bg-red-50 text-red-700 px-1.5 py-0.5 rounded hover:bg-red-100">YT ↗</a>}
-                          {!l.website_url && !l.instagram_url && !l.linkedin_url && (
-                            <a href={`https://www.google.com/search?q=${encodeURIComponent(`${l.name} ${l.city} instagram linkedin`)}`} target="_blank" rel="noreferrer" className="text-slate-400 hover:text-brand-700 underline">Find Socials ↗</a>
+                        <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                          {l.website_url && <a href={l.website_url} target="_blank" rel="noreferrer" className="bg-slate-100 text-slate-800 px-2 py-0.5 rounded-md hover:bg-slate-200">Website ↗</a>}
+                          {l.instagram_url && <a href={l.instagram_url} target="_blank" rel="noreferrer" className="bg-pink-50 text-pink-700 px-2 py-0.5 rounded-md hover:bg-pink-100">Instagram ↗</a>}
+                          {l.facebook_url && <a href={l.facebook_url} target="_blank" rel="noreferrer" className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md hover:bg-blue-100">Facebook ↗</a>}
+                          {l.linkedin_url && <a href={l.linkedin_url} target="_blank" rel="noreferrer" className="bg-sky-50 text-sky-800 px-2 py-0.5 rounded-md hover:bg-sky-100">LinkedIn ↗</a>}
+                          {l.youtube_url && <a href={l.youtube_url} target="_blank" rel="noreferrer" className="bg-red-50 text-red-700 px-2 py-0.5 rounded-md hover:bg-red-100">YouTube ↗</a>}
+                          {!l.instagram_url && !l.facebook_url && !l.linkedin_url && !l.youtube_url && (
+                            <a href={`https://www.google.com/search?q=${encodeURIComponent(`${l.name} ${l.city} instagram facebook linkedin youtube`)}`} target="_blank" rel="noreferrer" className="text-slate-500 hover:text-brand-700 underline">Find Social Handles ↗</a>
                           )}
                         </div>
                       </td>
