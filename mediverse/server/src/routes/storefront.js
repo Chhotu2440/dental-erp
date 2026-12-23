@@ -808,41 +808,4 @@ router.post('/leads', async (req, res) => {
   }
 });
 
-router.get('/directory', async (req, res) => {
-  try {
-    const { type = '', q = '', socials = '1', limit = '36' } = req.query;
-    const where = ["source_type IN ('clinic', 'college', 'hospital')"];
-    const params = [];
-    if (['clinic', 'college', 'hospital'].includes(String(type))) {
-      where.push('source_type = ?');
-      params.push(String(type));
-    }
-    if (String(q).trim()) {
-      const like = `%${String(q).trim()}%`;
-      where.push('(name LIKE ? OR city LIKE ? OR state LIKE ?)');
-      params.push(like, like, like);
-    }
-    if (socials === '1') {
-      where.push("(trim(coalesce(instagram_url,''))!='' OR trim(coalesce(facebook_url,''))!='' OR trim(coalesce(linkedin_url,''))!='' OR trim(coalesce(youtube_url,''))!='' OR trim(coalesce(website_url,''))!='')");
-    }
-    const wSql = where.join(' AND ');
-    const lim = Math.min(60, Math.max(6, parseInt(String(limit), 10) || 36));
-    const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total FROM crm_leads WHERE ${wSql}`, params);
-    const [items] = await pool.query(
-      `SELECT id, source_type, name, city, state, website_url, instagram_url, facebook_url, linkedin_url, youtube_url
-       FROM crm_leads
-       WHERE ${wSql}
-       ORDER BY
-         (CASE WHEN trim(coalesce(instagram_url,''))!='' OR trim(coalesce(facebook_url,''))!='' OR trim(coalesce(linkedin_url,''))!='' OR trim(coalesce(youtube_url,''))!='' THEN 0 ELSE 1 END),
-         (CASE WHEN trim(coalesce(website_url,''))!='' THEN 0 ELSE 1 END),
-         id ASC
-       LIMIT ?`,
-      [...params, lim]
-    );
-    res.json({ total, items });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
 export default router;
