@@ -1,5 +1,24 @@
 services:
   - type: web
+    name: mediverse-web
+    runtime: docker
+    plan: free
+    dockerContext: ./mediverse
+    dockerfilePath: ./mediverse/Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_HOST
+        value: 127.0.0.1
+      - key: DB_USER
+        value: root
+      - key: DB_NAME
+        value: mediverse
+      - key: JWT_SECRET
+        generateValue: true
+
+  - type: web
     name: dental-procurement-erp
     runtime: docker
     plan: free
